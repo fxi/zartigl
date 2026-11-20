@@ -16,6 +16,11 @@
 - `src/mapx/` contains MapX snippet generation helpers.
 - `scripts/catalog_builder/` contains the catalog maintenance docs, schema, and
   helper scripts.
+- `scripts/palettes/` generates the colorcet and turbo entries of
+  `src/lib/palettes.json` from `manifest.json` (`npm run palettes:build`).
+  Palettes are owned here: consumers use `getPalettes`, `resolveColorRamp`,
+  `rampBytes` and `rampCss` from `engine` and never copy palette data or
+  ramp baking. Palette ids are stable; retire one with the `deprecated` tag.
 - `scripts/to_zarr/` converts file-only products (netCDF, ADS downloads) into
   ARCO-shaped Zarr under `zarr/<org>/<product>/<version>/` on the zartigl
   bucket, one directory per `<org>/<product>`, run daily by

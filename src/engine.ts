@@ -58,6 +58,8 @@ export {
   createProgram,
   createShader,
   getPalettes,
+  rampBytes,
+  rampCss,
   resolveColorRamp,
 } from "./lib/gl-util";
 export {
@@ -75,6 +77,7 @@ export type {
   AlphaFadeCurve,
   ColorRampInput,
   PaletteMeta,
+  RampOptions,
 } from "./lib/gl-util";
 export { ZarrSource } from "./lib/ZarrSource";
 export type {

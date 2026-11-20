@@ -20,7 +20,7 @@ export { buildWmtsLegendUrl, buildWmtsTileUrl } from "./CatalogRenderLayer";
 export { ZarrSource } from "./ZarrSource";
 export { VelocityField, stitchVelocityChunks } from "./VelocityField";
 export { ParticleSimulation } from "./ParticleSimulation";
-export { getPalettes, resolveColorRamp } from "./gl-util";
+export { getPalettes, rampBytes, rampCss, resolveColorRamp } from "./gl-util";
 export type { AlphaFade, AlphaFadeCurve } from "./gl-util";
 export { formatUnit } from "./units";
 export {
@@ -62,7 +62,7 @@ export type {
 } from "./types";
 export { ZartiglFrameUnavailableError } from "./load-status";
 export type { ZartiglStatus } from "./load-status";
-export type { ColorRampInput, PaletteMeta } from "./gl-util";
+export type { ColorRampInput, PaletteMeta, RampOptions } from "./gl-util";
 export type {
   ParticleSimulationDebugInfo,
   ParticleStateKind,

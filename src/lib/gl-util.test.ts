@@ -1,12 +1,86 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   alphaFadeAt,
+  createColorRampTexture,
   createTexture,
   detectStateTextureFormat,
   getPalettes,
   getWebGLRendererInfo,
+  rampBytes,
+  rampCss,
   resolveColorRamp,
 } from "./gl-util";
+
+const KNOWN_TAGS = [
+  // kind
+  "sequential",
+  "diverging",
+  "cyclic",
+  "rainbow",
+  "isoluminant",
+  "monochrome",
+  "perceptual",
+  "colorblind",
+  "alpha",
+  // family
+  "cet",
+  // use
+  "temperature",
+  "salinity",
+  "irradiance",
+  "depth",
+  "biology",
+  "hypoxia",
+  "velocity",
+  "direction",
+  "particles",
+  "log",
+  "deprecated",
+];
+
+const STABLE_IDS = [
+  "thermal",
+  "thermal-alt",
+  "haline",
+  "viridis",
+  "rdylbu",
+  "balance",
+  "heat",
+  "heat-alert",
+  "cyclic",
+  "mono-black",
+  "turbo",
+  "cet-fire",
+  "cet-coolwarm",
+  "cet-rainbow",
+];
+
+/** Google's Turbo polynomial, the source the generated ramp approximates. */
+function turboPolynomial(x: number): number[] {
+  const poly = (c: number[]) =>
+    Math.round(
+      Math.min(
+        1,
+        Math.max(
+          0,
+          c.reduceRight((v, k) => v * x + k, 0),
+        ),
+      ) * 255,
+    );
+  return [
+    poly([
+      0.13572138, 4.6153926, -42.66032258, 132.13108234, -152.94239396,
+      59.28637943,
+    ]),
+    poly([
+      0.09140261, 2.19418839, 4.84296658, -14.18503333, 4.27729857, 2.82956604,
+    ]),
+    poly([
+      0.1066733, 12.64194608, -60.58204836, 110.36276771, -89.90310912,
+      27.34824973,
+    ]),
+  ];
+}
 
 type FakeGlOptions = {
   extensions?: string[];
@@ -274,6 +348,82 @@ describe("WebGL utility helpers", () => {
     expect(resolveColorRamp("heat", { alphaFade: { low: 0 } })).toEqual(
       resolveColorRamp("heat"),
     );
+  });
+
+  it("keeps every palette well formed, tagged and under a stable id", () => {
+    const palettes = getPalettes({ includeDeprecated: true });
+    for (const palette of palettes) {
+      expect(palette.colors.length, palette.id).toBeGreaterThanOrEqual(2);
+      for (const color of palette.colors) {
+        expect(color, palette.id).toMatch(/^#([0-9a-f]{6}|[0-9a-f]{8})$/i);
+      }
+      for (const tag of palette.tags) {
+        expect(KNOWN_TAGS, `${palette.id}: ${tag}`).toContain(tag);
+      }
+    }
+    // Saved styles, share links and story views reference these ids.
+    expect(palettes.map((palette) => palette.id)).toEqual(
+      expect.arrayContaining(STABLE_IDS),
+    );
+  });
+
+  it("filters palettes on tags", () => {
+    const diverging = getPalettes({ tags: ["diverging", "cet"] });
+    expect(diverging.length).toBeGreaterThan(0);
+    expect(
+      diverging.every(
+        (p) => p.tags.includes("diverging") && p.tags.includes("cet"),
+      ),
+    ).toBe(true);
+    const ids = getPalettes({ excludeTags: ["cyclic", "monochrome"] }).map(
+      (p) => p.id,
+    );
+    expect(ids).toContain("turbo");
+    expect(ids).not.toContain("cyclic");
+    expect(ids).not.toContain("mono-black");
+    expect(ids).not.toContain("heat-alert");
+    expect(getPalettes({ tags: ["cet"] })[0].source).toMatch(/colorcet/);
+  });
+
+  it("bakes ramp bytes as the color ramp texture draws them", () => {
+    const bytes = rampBytes(["#000000", "#ff000080"], { size: 3 });
+    expect([...bytes]).toEqual([0, 0, 0, 255, 128, 0, 0, 192, 255, 0, 0, 128]);
+    expect([
+      ...rampBytes(["#000", "#fff"], { reverse: true, size: 2 }),
+    ]).toEqual([255, 255, 255, 255, 0, 0, 0, 255]);
+    // Unsorted stop maps are sorted before interpolating.
+    expect([...rampBytes({ 1: "#ffffff", 0: "#000000" }, { size: 3 })]).toEqual(
+      [0, 0, 0, 255, 128, 128, 128, 255, 255, 255, 255, 255],
+    );
+    expect(rampBytes("thermal")).toHaveLength(256 * 4);
+  });
+
+  it("reproduces turbo from its polynomial", () => {
+    const bytes = rampBytes("turbo");
+    for (const t of [0, 0.1, 0.33, 0.5, 0.77, 1]) {
+      const i = Math.round(t * 255);
+      const expected = turboPolynomial(i / 255);
+      for (let c = 0; c < 3; c++) {
+        expect(Math.abs(bytes[i * 4 + c] - expected[c])).toBeLessThanOrEqual(4);
+      }
+    }
+  });
+
+  it("writes a ramp as a css gradient with sorted stops", () => {
+    expect(rampCss({ 1: "#fff", 0: "#000", 0.5: "#888" })).toBe(
+      "linear-gradient(to right, #000 0%, #888 50%, #fff 100%)",
+    );
+    expect(
+      rampCss(["#000", "#fff"], { reverse: true, direction: "to top" }),
+    ).toBe("linear-gradient(to top, #fff 0%, #000 100%)");
+  });
+
+  it("uploads the baked ramp as a 256 × 1 texture", () => {
+    const gl = makeFakeGl();
+    createColorRampTexture(gl as unknown as WebGL2RenderingContext, "heat");
+    const call = gl.texImage2D.mock.calls[0];
+    expect(call.slice(3, 6)).toEqual([256, 1, 0]);
+    expect(call[8]).toEqual(rampBytes("heat"));
   });
 
   it("reverses palettes, hex lists and stop maps alike", () => {

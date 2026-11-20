@@ -1,0 +1,137 @@
+{
+  "$comment": "Palettes generated into src/lib/palettes.json by build_palettes.py. `from` is `colorcet:<name>` (colorcet 3.1.0, CC BY 4.0, Peter Kovesi) or `turbo` (Google, Apache 2.0). Ids are stable: saved styles reference them, so rename only with a deprecated alias.",
+  "palettes": [
+    {
+      "id": "turbo",
+      "label": "Turbo",
+      "tags": ["sequential", "rainbow"],
+      "from": "turbo"
+    },
+    {
+      "id": "cet-rainbow",
+      "label": "Rainbow (CET)",
+      "tags": ["sequential", "rainbow", "cet"],
+      "from": "colorcet:rainbow4"
+    },
+    {
+      "id": "cet-fire",
+      "label": "Fire",
+      "tags": ["sequential", "perceptual", "cet"],
+      "from": "colorcet:fire"
+    },
+    {
+      "id": "cet-bmy",
+      "label": "Blue Magenta Yellow",
+      "tags": ["sequential", "perceptual", "cet"],
+      "from": "colorcet:bmy"
+    },
+    {
+      "id": "cet-bmw",
+      "label": "Blue Magenta White",
+      "tags": ["sequential", "perceptual", "cet"],
+      "from": "colorcet:bmw"
+    },
+    {
+      "id": "cet-bgy",
+      "label": "Blue Green Yellow",
+      "tags": ["sequential", "perceptual", "cet"],
+      "from": "colorcet:bgy"
+    },
+    {
+      "id": "cet-bgyw",
+      "label": "Blue Green Yellow White",
+      "tags": ["sequential", "perceptual", "cet"],
+      "from": "colorcet:bgyw"
+    },
+    {
+      "id": "cet-kbgyw",
+      "label": "Black Blue Green Yellow White",
+      "tags": ["sequential", "perceptual", "cet"],
+      "from": "colorcet:kbgyw"
+    },
+    {
+      "id": "cet-gouldian",
+      "label": "Gouldian",
+      "tags": ["sequential", "perceptual", "cet"],
+      "from": "colorcet:gouldian"
+    },
+    {
+      "id": "cet-kbc",
+      "label": "Black Blue Cyan",
+      "tags": ["sequential", "perceptual", "cet"],
+      "from": "colorcet:kbc"
+    },
+    {
+      "id": "cet-kgy",
+      "label": "Black Green Yellow",
+      "tags": ["sequential", "perceptual", "cet"],
+      "from": "colorcet:kgy"
+    },
+    {
+      "id": "cet-blues",
+      "label": "Blues",
+      "tags": ["sequential", "perceptual", "cet"],
+      "from": "colorcet:blues"
+    },
+    {
+      "id": "cet-coolwarm",
+      "label": "Cool Warm",
+      "tags": ["diverging", "cet"],
+      "from": "colorcet:coolwarm"
+    },
+    {
+      "id": "cet-bkr",
+      "label": "Blue Black Red",
+      "tags": ["diverging", "cet"],
+      "from": "colorcet:bkr"
+    },
+    {
+      "id": "cet-bky",
+      "label": "Blue Black Yellow",
+      "tags": ["diverging", "cet"],
+      "from": "colorcet:bky"
+    },
+    {
+      "id": "cet-bjy",
+      "label": "Blue Grey Yellow",
+      "tags": ["diverging", "cet"],
+      "from": "colorcet:bjy"
+    },
+    {
+      "id": "cet-bwy",
+      "label": "Blue White Yellow (color-blind safe)",
+      "tags": ["diverging", "colorblind", "cet"],
+      "from": "colorcet:bwy"
+    },
+    {
+      "id": "cet-cwr",
+      "label": "Cyan White Red (tritanopia safe)",
+      "tags": ["diverging", "colorblind", "cet"],
+      "from": "colorcet:cwr"
+    },
+    {
+      "id": "cet-gwv",
+      "label": "Green White Violet",
+      "tags": ["diverging", "cet"],
+      "from": "colorcet:gwv"
+    },
+    {
+      "id": "cet-isolum",
+      "label": "Isoluminant",
+      "tags": ["sequential", "isoluminant", "cet"],
+      "from": "colorcet:isolum"
+    },
+    {
+      "id": "cet-colorwheel",
+      "label": "Color Wheel",
+      "tags": ["cyclic", "direction", "cet"],
+      "from": "colorcet:colorwheel"
+    },
+    {
+      "id": "cet-cyclic",
+      "label": "Cyclic Magenta Red Yellow Blue",
+      "tags": ["cyclic", "direction", "cet"],
+      "from": "colorcet:cyclic_mrybm_35_75_c68"
+    }
+  ]
+}

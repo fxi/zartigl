@@ -186,6 +186,33 @@ override, `style` winning, with one warning per key
 (`splitLegacySettings`, `LEGACY_STYLE_SETTINGS`). A custom palette ramp
 stays a setting.
 
+### Palettes
+
+zartigl owns the named palettes (`src/lib/palettes.json`); MapX, projversor
+and other apps list and draw them through the engine instead of keeping
+their own copies:
+
+- `getPalettes({ tags, excludeTags, includeDeprecated })` lists them for a
+  picker. Tags give the kind (`sequential`, `diverging`, `cyclic`,
+  `rainbow`, `isoluminant`, `monochrome`), the family (`cet`) and uses
+  (`temperature`, `direction`…).
+- `resolveColorRamp(palette, { reverse, alphaFade })` gives the stops,
+  `rampBytes(palette, { size, reverse, alphaFade })` the RGBA bytes the WebGL
+  texture uses (no DOM needed), and `rampCss(palette, { direction })` a CSS
+  gradient for legends.
+
+Palette ids are stable: saved styles, share links and story views store
+them. Retire a palette with the `deprecated` tag, which keeps it resolvable
+but out of pickers.
+
+Hand-written palettes (cmocean, ColorBrewer, viridis…) are edited in place.
+Generated ones, the [colorcet](https://colorcet.com) maps (`cet-*`, CC BY 4.0,
+Peter Kovesi) and turbo (Google, Apache 2.0), are listed in
+`scripts/palettes/manifest.json` and carry a `source`. `npm run
+palettes:build` reduces each map to the fewest evenly spaced stops that stay
+within ΔE2000 ≤ 1 of its 256 source colors, and `npm run palettes:check`
+fails when `palettes.json` is out of date.
+
 ## Demo
 
 The production demo is the default Vite app and is published at
@@ -525,4 +552,5 @@ npm run test:geovideo
 
 ## License
 
-MIT
+MIT. The generated `cet-*` palettes come from colorcet (Peter Kovesi, CC BY
+4.0) and turbo from Google (Apache 2.0); see "Palettes".

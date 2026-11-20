@@ -8,13 +8,20 @@ export type ColorRampInput =
 export interface PaletteMeta {
   id: string;
   label: string;
+  /**
+   * Kind (`sequential`, `diverging`, `cyclic`, `rainbow`, `isoluminant`,
+   * `monochrome`), family (`cet`), use (`temperature`, `direction`, ...) and
+   * `deprecated`; consumers filter pickers on them.
+   */
   tags: string[];
   colors: string[];
+  /** Origin and license of a generated palette (scripts/palettes). */
+  source?: string;
 }
 
 type PalettesJson = Record<
   string,
-  { label: string; tags: string[]; colors: string[] }
+  { label: string; tags: string[]; colors: string[]; source?: string }
 >;
 
 /** Shape of an alpha fade inside its zone; the same curves as `logScale`. */
@@ -179,18 +186,81 @@ function orientedRamp(
 
 /**
  * Palettes to offer, without deprecated ones (still resolvable for old
- * configs) unless `includeDeprecated`.
+ * configs) unless `includeDeprecated`. `tags` keeps palettes carrying all of
+ * them, `excludeTags` drops palettes carrying any of them.
  */
 export function getPalettes(
-  options: { includeDeprecated?: boolean } = {},
+  options: {
+    includeDeprecated?: boolean;
+    tags?: string[];
+    excludeTags?: string[];
+  } = {},
 ): PaletteMeta[] {
   const palettes = palettesJson as PalettesJson;
+  const required = options.tags ?? [];
+  const excluded = options.includeDeprecated
+    ? (options.excludeTags ?? [])
+    : [...(options.excludeTags ?? []), "deprecated"];
   return Object.entries(palettes)
     .map(([id, entry]) => ({ id, ...entry }))
     .filter(
       (palette) =>
-        options.includeDeprecated || !palette.tags.includes("deprecated"),
+        required.every((tag) => palette.tags.includes(tag)) &&
+        !excluded.some((tag) => palette.tags.includes(tag)),
     );
+}
+
+/** Ramp drawing options shared by `resolveColorRamp`, `rampBytes`, `rampCss`. */
+export interface RampOptions {
+  reverse?: boolean;
+  alphaFade?: AlphaFade;
+}
+
+function sortedStops(
+  input: ColorRampInput,
+  options?: RampOptions,
+): [number, string][] {
+  return Object.entries(resolveColorRamp(input, options))
+    .map(([stop, color]) => [Number(stop), color] as [number, string])
+    .sort((a, b) => a[0] - b[0]);
+}
+
+/**
+ * RGBA bytes of a ramp, `size` × 1 (256 by default), interpolated as the
+ * color ramp texture is: the one baker for WebGL textures, 2D canvases and
+ * legends, without a DOM.
+ */
+export function rampBytes(
+  input: ColorRampInput,
+  options: RampOptions & { size?: number } = {},
+): Uint8Array {
+  const size = options.size ?? 256;
+  const stops = sortedStops(input, options).map(
+    ([position, color]) => [position, parseHex(color)] as [number, Rgba],
+  );
+  const bytes = new Uint8Array(size * 4);
+  for (let i = 0; i < size; i++) {
+    const color = colorAt(stops, size === 1 ? 0 : i / (size - 1));
+    bytes.set(
+      color.map((v) => Math.round(Math.min(255, Math.max(0, v)))),
+      i * 4,
+    );
+  }
+  return bytes;
+}
+
+/**
+ * CSS `linear-gradient` of a ramp, low values at the start of `direction`
+ * ("to right" by default), stops sorted numerically.
+ */
+export function rampCss(
+  input: ColorRampInput,
+  options: RampOptions & { direction?: string } = {},
+): string {
+  const stops = sortedStops(input, options).map(
+    ([stop, color]) => `${color} ${+(stop * 100).toFixed(3)}%`,
+  );
+  return `linear-gradient(${options.direction ?? "to right"}, ${stops.join(", ")})`;
 }
 
 export function createShader(
@@ -490,19 +560,9 @@ const DEFAULT_COLOR_RAMP: Record<number, string> = {
 export function createColorRampTexture(
   gl: WebGL2RenderingContext,
   ramp?: ColorRampInput,
-  options?: { reverse?: boolean; alphaFade?: AlphaFade },
+  options?: RampOptions,
 ): WebGLTexture {
-  const colors = resolveColorRamp(ramp ?? DEFAULT_COLOR_RAMP, options);
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 1;
-  const ctx = canvas.getContext("2d")!;
-  const gradient = ctx.createLinearGradient(0, 0, 256, 0);
-  for (const [stop, color] of Object.entries(colors)) {
-    gradient.addColorStop(Number(stop), color);
-  }
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 256, 1);
+  const bytes = rampBytes(ramp ?? DEFAULT_COLOR_RAMP, options);
 
   const texture = gl.createTexture();
   if (!texture) {
@@ -513,7 +573,17 @@ export function createColorRampTexture(
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.RGBA,
+    bytes.length / 4,
+    1,
+    0,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    bytes,
+  );
   gl.bindTexture(gl.TEXTURE_2D, null);
   return texture;
 }
