@@ -1,8 +1,9 @@
-import type { BackdropStyle } from "../catalog/style";
+import type { BackdropSource, BackdropStyle } from "../catalog/style";
 
 /** Particle backdrop off: see BackdropStyle. */
 export const BACKDROP_OFF: Readonly<BackdropStyle> = Object.freeze({
   enabled: false,
+  source: "color",
   color: "#000000",
   opacity: 0.5,
 });
@@ -26,6 +27,9 @@ export function resolveBackdrop(input?: Partial<BackdropStyle>): BackdropStyle {
   if (typeof input.enabled === "boolean") {
     backdrop.enabled = input.enabled;
   }
+  if (input.source === "color" || input.source === "field") {
+    backdrop.source = input.source satisfies BackdropSource;
+  }
   if (isHexColor(input.color)) {
     backdrop.color = input.color;
   }
@@ -37,7 +41,8 @@ export function resolveBackdrop(input?: Partial<BackdropStyle>): BackdropStyle {
 
 /**
  * `u_solid` uniform: straight RGB in [0, 1] and opacity. Alpha is 0 when the
- * backdrop is off, which also skips the draw.
+ * backdrop is off, which also skips the draw. A `field` backdrop draws the
+ * field colors instead: see its `source`.
  */
 export function backdropVec4(
   backdrop: BackdropStyle,

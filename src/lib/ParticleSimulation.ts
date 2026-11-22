@@ -681,7 +681,7 @@ export class ParticleSimulation {
     this.drawQuad();
 
     // --- 3. Grid pass: rasterize velocity field as a colormap overlay ---
-    const drawGrid = (solid: Vec4) => {
+    const drawGrid = (solid: Vec4, opacityScale = 1) => {
       if (!geoBounds) {
         return;
       }
@@ -693,7 +693,7 @@ export class ParticleSimulation {
           matrix,
           geoBounds,
           clippingPlane,
-          1,
+          opacityScale,
           solid,
           pair,
         );
@@ -706,7 +706,7 @@ export class ParticleSimulation {
           worldSize,
           worldCopyOffsets,
           geoBounds,
-          1,
+          opacityScale,
           solid,
           pair,
         );
@@ -814,7 +814,12 @@ export class ParticleSimulation {
     // texture, the fade pass would smear it.
     const backdrop = backdropVec4(this.params.backdrop);
     if (backdrop[3] > 0) {
-      drawGrid(backdrop);
+      // A field backdrop is the grid's own colors, faded to the opacity.
+      if (this.params.backdrop.source === "field") {
+        drawGrid(NO_SOLID, backdrop[3]);
+      } else {
+        drawGrid(backdrop);
+      }
     }
     const glow = this.params.glow > 0 ? this.renderGlow(mapFramebuffer) : null;
     const grade = this.params.colorGrade;

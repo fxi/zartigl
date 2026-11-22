@@ -25,6 +25,20 @@
       "#09060f"
     ]
   },
+  "ocean-pastel": {
+    "label": "Ocean Pastel",
+    "tags": ["sequential", "rainbow", "temperature"],
+    "colors": [
+      "#4174bf",
+      "#419bd4",
+      "#51bcce",
+      "#75dbb6",
+      "#bfdf86",
+      "#f0d777",
+      "#f7af78",
+      "#f08f83"
+    ]
+  },
   "haline": {
     "label": "Haline",
     "tags": ["sequential", "salinity"],

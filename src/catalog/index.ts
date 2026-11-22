@@ -43,6 +43,7 @@ export {
   styleForKind,
 } from "./style";
 export type {
+  BackdropSource,
   BackdropStyle,
   GradeTuning,
   LayerStyle,

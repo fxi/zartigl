@@ -33,10 +33,17 @@ export interface ParticleStyle {
   fade: number;
   /** Trail color grade; replaced as a whole, not merged. */
   grade: ParticleGrade;
-  /** Solid color under the trails; replaced as a whole, not merged. */
+  /** Fill under the trails; replaced as a whole, not merged. */
   backdrop: BackdropStyle;
   /** Halo of the trails' own color, [0, 1]; 0 is off. */
   glow: number;
+  /**
+   * How much slow particles darken when they are colored by another field
+   * than their speed (a renderer's tint), [0, 1]: 0 keeps every trail at full
+   * brightness, 0.7 dims the slowest to 30%. Colored by speed, the color
+   * already shows it and this is ignored.
+   */
+  speedShade: number;
 }
 
 /** Partial particle style; a partial backdrop takes the defaults' keys. */
@@ -69,9 +76,18 @@ export interface RasterStyle {
  * keeps particles readable over a light basemap. Off by default; an object
  * without `enabled` is on.
  */
+/** What fills the backdrop: a flat color, or the field through the palette. */
+export type BackdropSource = "color" | "field";
+
 export interface BackdropStyle {
   enabled: boolean;
-  /** Hex color, `#rgb` or `#rrggbb`. */
+  /**
+   * `color` fills the valid cells with `color`; `field` draws the field's
+   * own colors through the palette (a renderer coloring particles by another
+   * field draws that one), so the trails float over a faint map of it.
+   */
+  source: BackdropSource;
+  /** Hex color, `#rgb` or `#rrggbb`, for the `color` source. */
   color: string;
   opacity: number;
 }
@@ -106,6 +122,7 @@ export const LAYER_STYLE_DEFAULTS: Readonly<LayerStyle> = Object.freeze({
     grade: "off",
     backdrop: BACKDROP_OFF,
     glow: 0,
+    speedShade: 0.7,
   }),
   raster: Object.freeze({
     opacity: 1,
@@ -339,13 +356,14 @@ const PARTICLE_CHECKS: Record<keyof ParticleStyle, [Check, string]> = {
   speed: [inRange(0, 10, true), "a number in (0, 10]"],
   fade: [inRange(0, 1), "a number in [0, 1]"],
   glow: [inRange(0, 1), "a number in [0, 1]"],
+  speedShade: [inRange(0, 1), "a number in [0, 1]"],
   grade: [
     (v) => GRADES.includes(v as ParticleGrade) || isGradeTuning(v),
     `"off", "vibrant" or an object of ${Object.keys(COLOR_GRADE_RANGES).join(", ")} in range`,
   ],
   backdrop: [
     (v) => isBackdrop(v),
-    'an object of enabled (a boolean), color ("#rgb" or "#rrggbb") and opacity (a number in [0, 1])',
+    'an object of enabled (a boolean), source ("color" or "field"), color ("#rgb" or "#rrggbb") and opacity (a number in [0, 1])',
   ],
 };
 const RASTER_CHECKS: Record<keyof RasterStyle, [Check, string]> = {
@@ -366,8 +384,11 @@ const RASTER_CHECKS: Record<keyof RasterStyle, [Check, string]> = {
   ],
 };
 
+const BACKDROP_SOURCES: BackdropSource[] = ["color", "field"];
+
 const BACKDROP_CHECKS: Record<keyof BackdropStyle, Check> = {
   enabled: (v) => typeof v === "boolean",
+  source: (v) => BACKDROP_SOURCES.includes(v as BackdropSource),
   color: isHexColor,
   opacity: inRange(0, 1),
 };

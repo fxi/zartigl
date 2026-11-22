@@ -3,6 +3,7 @@ import {
   mergeStyles,
   resolveEntryStyle,
   styleForKind,
+  type BackdropSource,
   type BackdropStyle,
   type CatalogEntry,
   type LayerStyle,
@@ -22,6 +23,7 @@ export interface StyleParams {
   /** Vibrant particle grade; a tuned grade shows as on. */
   vibrant: boolean;
   backdropEnabled: boolean;
+  backdropSource: BackdropSource;
   backdropColor: string;
   backdropOpacity: number;
   glow: number;
@@ -47,6 +49,7 @@ export function styleParams(style: LayerStyle): StyleParams {
     fade: particles.fade,
     vibrant: particles.grade !== "off",
     backdropEnabled: particles.backdrop.enabled,
+    backdropSource: particles.backdrop.source,
     backdropColor: particles.backdrop.color,
     backdropOpacity: particles.backdrop.opacity,
     glow: particles.glow,
@@ -65,6 +68,7 @@ export function styleParams(style: LayerStyle): StyleParams {
 export function backdropOf(params: StyleParams): BackdropStyle {
   return {
     enabled: params.backdropEnabled,
+    source: params.backdropSource,
     color: params.backdropColor,
     opacity: params.backdropOpacity,
   };

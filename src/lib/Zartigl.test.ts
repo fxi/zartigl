@@ -2413,6 +2413,7 @@ describe("Zartigl facade", () => {
     });
     expect(z.getStyle().particles.backdrop).toEqual({
       enabled: true,
+      source: "color",
       color: "#123456",
       opacity: 0.2,
     });

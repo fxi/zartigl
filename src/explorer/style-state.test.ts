@@ -75,6 +75,7 @@ describe("backdropOf", () => {
     );
     expect(backdropOf(params)).toEqual({
       enabled: true,
+      source: "color",
       color: "#112233",
       opacity: 0.5,
     });

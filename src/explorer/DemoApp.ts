@@ -1332,6 +1332,15 @@ export class DemoApp {
       .addBinding(this.params, "backdropEnabled", { label: "backdrop" })
       .on("change", patchBackdrop);
     this.vectorFolder
+      .addBinding(this.params, "backdropSource", {
+        options: [
+          { text: "Color", value: "color" },
+          { text: "Field", value: "field" },
+        ],
+        label: "backdrop fill",
+      })
+      .on("change", patchBackdrop);
+    this.vectorFolder
       .addBinding(this.params, "backdropColor", { label: "backdrop color" })
       .on("change", patchBackdrop);
     this.vectorFolder

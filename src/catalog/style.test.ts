@@ -33,6 +33,7 @@ describe("resolveLayerStyle", () => {
       speed: 2,
       fade: 0.9,
       glow: 0,
+      speedShade: 0.7,
       grade: "off",
       backdrop: LAYER_STYLE_DEFAULTS.particles.backdrop,
     });
@@ -77,6 +78,7 @@ describe("backdrop", () => {
   it("is off by default and replaced as a whole, on when given", () => {
     expect(resolveLayerStyle().particles.backdrop).toEqual({
       enabled: false,
+      source: "color",
       color: "#000000",
       opacity: 0.5,
     });
@@ -87,6 +89,7 @@ describe("backdrop", () => {
     );
     expect(style.particles.backdrop).toEqual({
       enabled: true,
+      source: "color",
       color: "#000000",
       opacity: 0.2,
     });

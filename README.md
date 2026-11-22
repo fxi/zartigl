@@ -158,7 +158,17 @@ valid cells of the field only (the ocean, not the land), so particles stay
 readable over a light basemap. It is off by default; an object is on unless
 `enabled` is false, and its keys left out take the defaults (`color:
 "#000000"`, `#rgb` or `#rrggbb`; `opacity: 0.5`). Like the grade, it is
-replaced as a whole.
+replaced as a whole. `source: "field"` fills those cells with the field's own
+colors through the palette instead of `color`, so the trails float over a
+faint map of it (a renderer coloring particles by another field, as
+projversor's tint, draws that one).
+
+`particles.speedShade` (0–1, default 0.7) is how much slow particles darken
+when they are colored by another field than their speed: 0 keeps every trail
+at full brightness. Colored by speed, as zartigl draws them, it is ignored.
+
+`ocean-pastel` is a hand-tuned rainbow of nearly even lightness, mid blue to
+salmon through mint and pale yellow, for particles colored by temperature.
 
 Keys merge one by one: engine defaults (`LAYER_STYLE_DEFAULTS`), then the
 catalog entry `defaults`, then the engine's own layer style, then the view.
