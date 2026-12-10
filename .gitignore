@@ -1,6 +1,7 @@
 # Dependencies
 node_modules/
 
+_in
 _tmp
 .env 
 artifacts/
