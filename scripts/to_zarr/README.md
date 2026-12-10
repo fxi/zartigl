@@ -288,15 +288,15 @@ and builds them again; use it only on a store nothing reads yet, otherwise
 bump the version. Time stamps are the last day of each year (the state at
 the end of the year). Neither product needs a provider key.
 
-### JRC Tropical Moist Forests, Congo Basin (`jrc/tmf`)
+### JRC Tropical Moist Forests, Africa (`jrc/tmf`)
 
 From the JRC maps of the year of first degradation and of first
 deforestation (`DegradationYear`, `DeforestationYear`, v1.2025, 30 m), read
 from the COG mirror on source.coop at overview 0 (60 m, `nearest`, so pixel
 counts are an unbiased sample). Two variables, `degraded` and `deforested`:
 the cumulative share of each 0.005° cell first degraded (or deforested)
-between 1990 and the year, 0–1, int16 at 1e-4. Box 8–32° E, 6° S–6° N,
-36 years. A build reads 16 tiles in about 6 minutes and writes about 850 MB.
+between 1990 and the year, 0–1, int16 at 1e-4. Box 20° W–52° E, 27° S–18° N
+(all 20 African TMF tiles including Madagascar), 36 years (`zarr/jrc/tmf-africa/v1.2025`).
 
 `run` builds the stores once; it marks them `completed` last, so an
 interrupted build is redone by the next run. A new JRC release is a new
@@ -334,3 +334,40 @@ uv run scripts/to_zarr/usgs/landsat_mndwi/convert.py run --local /tmp/male
 
 Licence: Landsat data are in the public domain; credit "Landsat imagery
 courtesy of the U.S. Geological Survey".
+
+## CHIRPS v3.0 monthly precipitation (`chc/chirps_v3`)
+
+Monthly global 0.05° precipitation (`60° S–60° N`, `1981`–present) from CHC /
+UCSB (`chirps-v3.0.<year>.monthly.nc`), with departures from the `1981–2000`
+calendar-month climatology (`climatology_1981_2000.zarr`, strictly no 1980).
+Variables: `precipitation` and `precipitation_anom` (mm, int16 at 0.2 mm).
+Publishes to `zarr/chc/chirps-v3/v3.0/{timeChunked,geoChunked}.zarr` (`sync-geo`
+is a no-op).
+
+## ERA5-Land monthly means (`ecmwf/era5_land`)
+
+Monthly global 0.1° land reanalysis from C3S CDS
+(`reanalysis-era5-land-monthly-means`, `1980`–present), authenticated via
+`CDS_KEY` (env / `.env`) or `~/.cdsapirc`, with `1981–2000` anomalies.
+Variables: `tas` (°C), `ssrd` (W m⁻²), `pev` (mm/month, positive upward),
+`swvl1` (m³ m⁻³), plus `*_anom`. Publishes to
+`zarr/ecmwf/era5-land-monthly/v1/{timeChunked,geoChunked}.zarr`.
+
+## Derived SPEI-3 & SPEI-12 (`derived/spei_chirps_era5`)
+
+Reads `precipitation` (0.05°) from `chc/chirps_v3` and `pev` (0.1°, bilinearly
+interpolated to 0.05°) from `ecmwf/era5_land`, computes `D = P − PET` and
+complete 3- and 12-month rolling sums, and fits 3-parameter log-logistic
+distributions per calendar month over `1981–2000` via vectorized L-moments
+(Vicente-Serrano et al. 2010; saved in `params_1981_2000.zarr`). Variables:
+`spei3` and `spei12` (unitless, int16 at 0.001). Publishes to
+`zarr/derived/spei-chirps-era5/v1/{timeChunked,geoChunked}.zarr`.
+
+## NASA NEX-GDDP-CMIP6 future anomalies (`nasa/nex_gddp_cmip6`)
+
+Frozen one-shot build from the public AWS S3 bucket `s3://nex-gddp-cmip6/`
+(no credentials). Aggregates daily `pr` (mm/month) and `tas` (°C) to monthly
+per model, subtracts each model's `1985–2014` historical calendar-month mean,
+and stores the multi-model ensemble median and interquartile range (`IQR = p75 − p25`)
+for `ssp245` and `ssp585` over `2031–2060` and `2071–2100`. Publishes to
+`zarr/nasa/nex-gddp-cmip6/v1/{timeChunked,geoChunked}.zarr`.

@@ -1,0 +1,11 @@
+{
+  "product": "CHIRPS v3.0 monthly global precipitation (0.05 degree, 60S-60N), with 1981-2000 anomalies",
+  "sourceUrl": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/netcdf/by_year/chirps-v3.0.{year}.monthly.nc",
+  "firstYear": 1981,
+  "baseline": [1981, 2000],
+  "prefix": "zarr/chc/chirps-v3/v3.0",
+  "stores": {
+    "timeChunked": { "time": 1, "latitude": 600, "longitude": 900 },
+    "geoChunked": { "time": 60, "latitude": 100, "longitude": 100 }
+  }
+}

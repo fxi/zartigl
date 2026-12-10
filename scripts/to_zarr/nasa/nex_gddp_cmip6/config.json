@@ -1,0 +1,14 @@
+{
+  "product": "NASA NEX-GDDP-CMIP6 monthly multi-model ensemble anomalies (SSP2-4.5 & SSP5-8.5, 2031-2060 & 2071-2100 vs 1985-2014)",
+  "bucketUrl": "https://nex-gddp-cmip6.s3.us-west-2.amazonaws.com",
+  "s3Prefix": "NEX-GDDP-CMIP6",
+  "scenarios": ["ssp245", "ssp585"],
+  "variables": ["pr", "tas"],
+  "baseline": [1985, 2014],
+  "horizons": [[2031, 2060], [2071, 2100]],
+  "prefix": "zarr/nasa/nex-gddp-cmip6/v1",
+  "stores": {
+    "timeChunked": { "time": 1, "latitude": 300, "longitude": 720 },
+    "geoChunked": { "time": 60, "latitude": 100, "longitude": 100 }
+  }
+}

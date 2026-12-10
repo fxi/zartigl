@@ -1,0 +1,94 @@
+"""Tests for the derived SPEI-3 / SPEI-12 pipeline, including L-moments vs log-logistic accuracy."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+from scipy import stats
+import xarray as xr
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import common  # noqa: E402
+import contract  # noqa: E402
+import convert  # noqa: E402
+
+CONFIG = {
+    "chirpsPrefix": "unused",
+    "era5Prefix": "unused",
+    "firstYear": 1981,
+    "baseline": [1981, 1985],
+    "scales": [3, 12],
+    "prefix": "zarr/test/spei/v1",
+    "stores": {
+        "timeChunked": {"time": 1, "latitude": 3, "longitude": 4},
+        "geoChunked": {"time": 12, "latitude": 2, "longitude": 2},
+    },
+}
+
+
+def make_inputs() -> tuple[xr.Dataset, xr.Dataset]:
+    times = np.arange("1981-01", "1987-01", dtype="datetime64[M]").astype("datetime64[ns]")
+    rng = np.random.default_rng(42)
+    c_lat = np.array([-0.05, 0.0, 0.05], np.float64)
+    c_lon = np.array([17.95, 18.0, 18.05, 18.1], np.float64)
+    e_lat = np.array([-0.1, 0.0, 0.1], np.float64)
+    e_lon = np.array([17.9, 18.0, 18.1, 18.2], np.float64)
+    months = np.arange(times.size) % 12
+    precip = (150.0 + 40.0 * np.sin(2 * np.pi * months / 12.0))[:, None, None] + rng.normal(
+        0, 15.0, size=(times.size, c_lat.size, c_lon.size)
+    )
+    precip = np.clip(precip, 0.0, None).astype(np.float32)
+    precip[:, 2, 3] = np.nan  # ocean
+    pev = np.full((times.size, e_lat.size, e_lon.size), 110.0, dtype=np.float32) + rng.normal(
+        0, 5.0, size=(times.size, e_lat.size, e_lon.size)
+    ).astype(np.float32)
+    chirps_ds = xr.Dataset(
+        {"precipitation": (("time", "latitude", "longitude"), precip)},
+        coords={"time": times, "latitude": c_lat, "longitude": c_lon},
+    )
+    era5_ds = xr.Dataset(
+        {"pev": (("time", "latitude", "longitude"), pev)},
+        coords={"time": times, "latitude": e_lat, "longitude": e_lon},
+    )
+    return chirps_ds, era5_ds
+
+
+class SpeiTest(unittest.TestCase):
+    def test_lmoments_recovers_loglogistic_parameters(self) -> None:
+        rng = np.random.default_rng(7)
+        # Draw a large sample from scipy.stats.fisk (3-parameter log-logistic: c=beta=5, loc=-100, scale=150).
+        # In GLO parameterization: kappa = -1/beta = -0.2, xi = loc + scale = 50, alpha_glo = scale / beta = 30.
+        sample = stats.fisk.rvs(c=5.0, loc=-100.0, scale=150.0, size=(5000, 1), random_state=rng)
+        xi, alpha, kappa = convert.fit_loglogistic_lmoments(sample, min_samples=10)
+        self.assertAlmostEqual(float(kappa[0]), -0.2, delta=0.015)
+        self.assertAlmostEqual(float(xi[0]), 50.0, delta=3.0)
+        self.assertAlmostEqual(float(alpha[0]), 30.0, delta=2.0)
+
+    def test_end_to_end_calibration_and_contract(self) -> None:
+        chirps_ds, era5_ds = make_inputs()
+        with tempfile.TemporaryDirectory() as directory:
+            target = common.local_target(Path(directory))
+            convert.run(CONFIG, target, chirps_ds, era5_ds, rows=2)
+            for name in common.STORE_NAMES:
+                store = xr.open_zarr(target.store(name), consolidated=True, zarr_format=2)
+                self.assertEqual(contract.problems(store), [])
+                self.assertEqual(store.sizes["time"], 72)
+                # First 2 months missing for spei3; first 11 months missing for spei12.
+                self.assertTrue(np.isnan(store["spei3"].isel(time=1, latitude=0, longitude=0).values))
+                self.assertTrue(np.isfinite(store["spei3"].isel(time=2, latitude=0, longitude=0).values))
+                self.assertTrue(np.isnan(store["spei12"].isel(time=10, latitude=0, longitude=0).values))
+                self.assertTrue(np.isfinite(store["spei12"].isel(time=11, latitude=0, longitude=0).values))
+                # Ocean cell stays NaN.
+                self.assertTrue(np.isnan(store["spei12"].isel(time=24, latitude=2, longitude=3).values))
+                # Baseline SPEI mean should be near 0.
+                mean_spei3 = float(np.nanmean(store["spei3"].isel(time=slice(12, 60), latitude=0, longitude=0).values))
+                self.assertLess(abs(mean_spei3), 0.3)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -45,7 +45,8 @@ jobs:
       fail-fast: false
       matrix:
         product: [noaa/crw_dhw, noaa/godas, cams/global_forecast, cams/gfas, jrc/tmf, usgs/landsat_mndwi,
-                  eawag/alplakes_geneva]
+                  eawag/alplakes_geneva, chc/chirps_v3, ecmwf/era5_land, derived/spei_chirps_era5,
+                  nasa/nex_gddp_cmip6]
         # Days fetched ahead in parallel; the Alplakes API is rate limited, so one at a time there.
         include:
           - product: eawag/alplakes_geneva
@@ -62,6 +63,7 @@ jobs:
       S3_KEY: ${{ secrets.S3_KEY }}
       S3_SECRET: ${{ secrets.S3_SECRET }}
       ADS_KEY: ${{ secrets.ADS_KEY }}
+      CDS_KEY: ${{ secrets.CDS_KEY }}
     steps:
       - name: Skip other products
         id: selected

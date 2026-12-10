@@ -193,8 +193,9 @@ def dataset(config: dict[str, Any], lat: np.ndarray, lon: np.ndarray,
     result["latitude"].attrs = {"standard_name": "latitude", "units": "degrees_north"}
     result["longitude"].attrs = {"standard_name": "longitude", "units": "degrees_east"}
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    region = config.get("region", "Africa")
     result.attrs = {
-        "title": f"Tropical moist forest degraded and deforested since {first}, Congo Basin",
+        "title": f"Tropical moist forest degraded and deforested since {first}, {region}",
         "source": "EC JRC Tropical Moist Forests v1.2025, DegradationYear and DeforestationYear "
                   "(https://forobs.jrc.ec.europa.eu/TMF), COG mirror https://source.coop/epoch/jrc-tmf",
         "license": LICENSE,

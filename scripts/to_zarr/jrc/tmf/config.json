@@ -1,9 +1,16 @@
 {
-  "product": "JRC Tropical Moist Forests v1.2025: year of first degradation and of first deforestation",
+  "product": "JRC Tropical Moist Forests v1.2025 (Africa): year of first degradation and of first deforestation",
+  "region": "Africa",
   "sourceUrl": "https://data.source.coop/epoch/jrc-tmf/v1_2025/{tile}/{product}.tif",
-  "tiles": ["N10_E0", "N10_E10", "N10_E20", "N10_E30", "N0_E0", "N0_E10", "N0_E20", "N0_E30"],
+  "tiles": [
+    "N20_W20",
+    "N10_W20", "N10_W10", "N10_E0", "N10_E10", "N10_E20", "N10_E30", "N10_E40",
+    "N0_E0", "N0_E10", "N0_E20", "N0_E30", "N0_E40",
+    "S10_E10", "S10_E20", "S10_E30", "S10_E40", "S10_E50",
+    "S20_E40", "S20_E50"
+  ],
   "overviewLevel": 0,
-  "bbox": { "west": 8.0, "south": -6.0, "east": 32.0, "north": 6.0 },
+  "bbox": { "west": -20.0, "south": -27.0, "east": 52.0, "north": 18.0 },
   "cell": 0.005,
   "firstYear": 1990,
   "lastYear": 2025,
@@ -11,7 +18,7 @@
     "degraded": "DegradationYear",
     "deforested": "DeforestationYear"
   },
-  "prefix": "zarr/jrc/tmf-congo/v1.2025",
+  "prefix": "zarr/jrc/tmf-africa/v1.2025",
   "stores": {
     "timeChunked": { "time": 1, "latitude": 600, "longitude": 1200 },
     "geoChunked": { "time": 36, "latitude": 100, "longitude": 100 }
