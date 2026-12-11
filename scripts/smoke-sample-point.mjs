@@ -27,12 +27,14 @@ const scenarios = [
     lat: 35.849,
     expect: "valid",
   },
+  // A missing series must come from a mask that cannot change: an ocean model
+  // has no value in the Sahara. The wind product now also covers land.
   {
-    name: "surface-wind-missing",
-    layer: "surface-wind",
+    name: "ocean-current-land-missing",
+    layer: "ocean-current-velocity",
     mode: "time",
-    lon: -6.609,
-    lat: 35.976,
+    lon: 20,
+    lat: 22,
     expect: "missing",
   },
   {
