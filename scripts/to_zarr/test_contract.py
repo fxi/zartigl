@@ -2,6 +2,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 import xarray as xr
@@ -75,6 +76,15 @@ class ContractTest(unittest.TestCase):
                 write(dataset, target, "timeChunked", {"time": 1, "latitude": 2, "longitude": 3}, ENCODINGS,
                       append=False)
             self.assertFalse((Path(tmp) / "timeChunked.zarr").exists())
+
+    def test_a_product_is_published_once_one_store_exists(self):
+        def head(status: dict[str, int]):
+            return lambda url, timeout: mock.Mock(status_code=status[url.split("/")[-2]])
+
+        with mock.patch("requests.head", head({"timeChunked.zarr": 403, "geoChunked.zarr": 404})):
+            self.assertFalse(contract.published("zarr/a/b/v1", "https://bucket"))
+        with mock.patch("requests.head", head({"timeChunked.zarr": 403, "geoChunked.zarr": 200})):
+            self.assertTrue(contract.published("zarr/a/b/v1", "https://bucket"))
 
     def test_every_product_config_names_a_zarr_prefix(self):
         prefixes = contract.product_prefixes()

@@ -14,7 +14,7 @@
 #   "zarr>=3",
 # ]
 # ///
-"""JRC Tropical Moist Forests (v1.2025), Congo Basin → yearly Zarr on the zartigl bucket.
+"""JRC Tropical Moist Forests (v1.2025), Africa → yearly Zarr on the zartigl bucket.
 
 The JRC maps the year in which each 30 m pixel of tropical moist forest was
 first degraded and first deforested (`DegradationYear`, `DeforestationYear`).
@@ -132,12 +132,16 @@ def accumulate(counts: np.ndarray, totals: np.ndarray, values: np.ndarray, lat: 
 
 def shares(counts: np.ndarray, totals: np.ndarray) -> np.ndarray:
     """Cumulative share of each cell, as int16 codes of SCALE; fill where no pixel was sampled."""
-    cumulative = np.cumsum(counts, axis=0, dtype=np.float64)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        share = cumulative / totals[None, :, :]
-    codes = np.rint(share / SCALE)
-    codes[:, totals == 0] = FILL
-    return codes.astype(np.int16)
+    empty = totals == 0
+    sampled = np.where(empty, 1, totals)
+    codes = np.empty(counts.shape, dtype=np.int16)
+    # Year by year, so the only float arrays are the size of one year of the band.
+    cumulative = np.zeros(totals.shape, dtype=np.float64)
+    for index, count in enumerate(counts):
+        cumulative += count
+        codes[index] = np.rint(cumulative / sampled / SCALE)
+        codes[index][empty] = FILL
+    return codes
 
 
 def cog_windows(url: str, overview: int, south: float, north: float) -> Iterator[Window]:
@@ -207,6 +211,17 @@ def dataset(config: dict[str, Any], lat: np.ndarray, lon: np.ndarray,
     return result
 
 
+def template(config: dict[str, Any], lat: np.ndarray, lon: np.ndarray) -> xr.Dataset:
+    """The whole grid as fill, lazy: at 0.005 degree over Africa it would not fit in memory."""
+    import dask.array
+
+    shape = (len(years(config)), len(lat), len(lon))
+    return dataset(config, lat, lon, {
+        name: dask.array.full(shape, FILL, dtype=np.int16, chunks=(1, *shape[1:]))
+        for name in config["variables"]
+    })
+
+
 def encodings(names: list[str]) -> dict[str, dict[str, Any]]:
     from numcodecs import Blosc
 
@@ -258,16 +273,14 @@ def build(config: dict[str, Any], target: common.Target, *, rows: int = 600,
     for name, chunks in config["stores"].items():
         if rows % chunks["latitude"]:
             raise ValueError(f"{name}: --rows must be a multiple of {chunks['latitude']}")
-    template = dataset(config, lat, lon, {
-        name: np.full((len(years(config)), len(lat), len(lon)), FILL, dtype=np.int16) for name in names
-    })
-    contract.require(template, specs)
+    empty = template(config, lat, lon)
+    contract.require(empty, specs)
     for store, chunks in config["stores"].items():
         encoding = {name: {**specs[name], "chunks": (chunks["time"], chunks["latitude"], chunks["longitude"])}
                     for name in names}
         encoding["time"] = {**specs["time"], "chunks": (common.TIME_COORDINATE_CHUNK,)}
-        template.chunk({"time": chunks["time"], "latitude": chunks["latitude"],
-                        "longitude": chunks["longitude"]}).to_zarr(
+        empty.chunk({"time": chunks["time"], "latitude": chunks["latitude"],
+                     "longitude": chunks["longitude"]}).to_zarr(
                          target.store(store), mode="w" if overwrite else "w-", compute=False, consolidated=True,
                          zarr_format=2, encoding=encoding, write_empty_chunks=False)
     for start in range(0, len(lat), rows):

@@ -135,6 +135,14 @@ def check_published(prefix: str, base: str) -> list[str]:
     return found
 
 
+def published(prefix: str, base: str) -> bool:
+    """Whether a store of `prefix` exists: the bucket answers 403 or 404 for an object it does not hold."""
+    import requests
+
+    return any(requests.head(f"{base}/{prefix}/{name}.zarr/.zgroup", timeout=30).status_code not in (403, 404)
+               for name in ("timeChunked", "geoChunked"))
+
+
 def product_prefixes(root: Path = Path(__file__).resolve().parent) -> list[str]:
     return sorted(json.loads(path.read_text())["prefix"] for path in root.glob("*/*/config.json"))
 
@@ -150,6 +158,10 @@ def main() -> None:
     for target in sys.argv[1:] or product_prefixes():
         config = here / target / "config.json"
         prefix = json.loads(config.read_text())["prefix"] if config.exists() else target
+        # A product whose first build has not finished has nothing to check; one store alone is a breach.
+        if not published(prefix.strip("/"), base):
+            print(f"--   {prefix}: not published yet")
+            continue
         found = check_published(prefix.strip("/"), base)
         failed |= bool(found)
         print(f"{'FAIL' if found else 'ok  '} {prefix}" + "".join(f"\n       {problem}" for problem in found))

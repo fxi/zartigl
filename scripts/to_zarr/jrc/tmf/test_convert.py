@@ -70,6 +70,15 @@ class SharesTest(unittest.TestCase):
 
 
 class BuildTest(unittest.TestCase):
+    def test_the_template_of_the_published_grid_is_lazy(self) -> None:
+        config = convert.load_config()
+        lat, lon = convert.grid(config)
+        empty = convert.template(config, lat, lon)
+        for name in config["variables"]:
+            self.assertEqual(empty[name].shape, (len(convert.years(config)), len(lat), len(lon)))
+            self.assertIsNotNone(empty[name].chunks)
+        self.assertEqual(contract.problems(empty), [])
+
     def test_stores_meet_the_contract(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             target = common.local_target(Path(directory))

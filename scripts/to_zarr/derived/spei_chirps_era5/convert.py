@@ -68,6 +68,11 @@ def params_name(config: dict[str, Any]) -> str:
     return f"params_{first}_{last}"
 
 
+def baseline_end(config: dict[str, Any]) -> np.datetime64:
+    """The last month of the baseline: calibration needs the inputs up to it."""
+    return np.datetime64(f"{config['baseline'][1]:04d}-12-01", "ns")
+
+
 def calendar_months(times: np.ndarray) -> np.ndarray:
     return times.astype("datetime64[M]").astype(int) % 12
 
@@ -335,10 +340,25 @@ def build_month_dataset(config: dict[str, Any], times_to_write: np.ndarray,
     return ds
 
 
+def input_targets(config: dict[str, Any], chirps_local: str | None = None,
+                  era5_local: str | None = None) -> dict[str, common.Target]:
+    """The CHIRPS and ERA5-Land stores, by the name to report them under."""
+    return {
+        chirps_local or config["chirpsPrefix"]:
+            common.local_target(Path(chirps_local)) if chirps_local else common.bucket_target(config["chirpsPrefix"]),
+        era5_local or config["era5Prefix"]:
+            common.local_target(Path(era5_local)) if era5_local else common.bucket_target(config["era5Prefix"]),
+    }
+
+
+def missing_inputs(targets: dict[str, common.Target]) -> list[str]:
+    """Inputs with no month stored yet: their first build has not started."""
+    return [name for name, target in targets.items() if not common.stored_times(target, "timeChunked").size]
+
+
 def open_inputs(config: dict[str, Any], chirps_local: str | None = None,
                 era5_local: str | None = None) -> tuple[xr.Dataset, xr.Dataset]:
-    c_target = common.local_target(Path(chirps_local)) if chirps_local else common.bucket_target(config["chirpsPrefix"])
-    e_target = common.local_target(Path(era5_local)) if era5_local else common.bucket_target(config["era5Prefix"])
+    c_target, e_target = input_targets(config, chirps_local, era5_local).values()
     return common.open_store(c_target, "timeChunked"), common.open_store(e_target, "timeChunked")
 
 
@@ -356,15 +376,20 @@ def plan(config: dict[str, Any], target: common.Target, chirps_ds: xr.Dataset, e
 def run(config: dict[str, Any], target: common.Target, chirps_ds: xr.Dataset, era5_ds: xr.Dataset,
         *, budget: float = float("inf"), rows: int = 600, max_years: int | None = None) -> None:
     deadline = time.monotonic() + budget
+    shared = common_times(chirps_ds, era5_ds, config["firstYear"])
     if params_exists(config, target):
         params = open_params(config, target)
     elif any(common.stored_times(target, name).size for name in common.STORE_NAMES):
         raise RuntimeError(f"{params_name(config)}.zarr is missing but stores exist; a new version is needed")
+    elif not shared.size or shared[-1] < baseline_end(config):
+        # The inputs are still being built: nothing is fitted on a partial baseline.
+        print(f"Waiting for inputs until {str(baseline_end(config))[:7]}; "
+              f"common months so far: {str(shared[-1])[:7] if shared.size else 'none'}", flush=True)
+        return
     else:
         print(f"{params_name(config)}.zarr missing: calibrating first", flush=True)
         params = calibrate(config, target, chirps_ds, era5_ds, rows=rows)
 
-    shared = common_times(chirps_ds, era5_ds, config["firstYear"])
     if not shared.size:
         print("No common months in CHIRPS and ERA5-Land yet", flush=True)
         return
@@ -424,6 +449,10 @@ def main() -> None:
         print("geoChunked.zarr is written by run", flush=True)
         return
     target = common.target_from_args(args, config["prefix"])
+    missing = missing_inputs(input_targets(config, args.chirps_local, args.era5_local))
+    if missing and args.command != "calibrate":
+        print(f"{config['prefix']}: inputs not published yet: {', '.join(missing)}", flush=True)
+        return
     chirps_ds, era5_ds = open_inputs(config, args.chirps_local, args.era5_local)
     if args.command == "calibrate":
         calibrate(config, target, chirps_ds, era5_ds, rows=args.rows, force=args.force)

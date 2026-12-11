@@ -54,6 +54,7 @@ import contract  # noqa: E402
 CONFIG_PATH = Path(__file__).resolve().parent / "config.json"
 FILL = -32768
 SCALES = {"precipitation": 0.2, "precipitation_anom": 0.2}
+RETRY_STATUS = frozenset({429, 500, 502, 503, 504})
 LICENSE = (
     "Data provided by the Climate Hazards Center, UC Santa Barbara (CHIRPS v3.0, "
     "https://www.chc.ucsb.edu/data/chirps3). Cite Funk, C. et al. (2015) The climate hazards "
@@ -68,20 +69,39 @@ def load_config(path: Path = CONFIG_PATH) -> dict[str, Any]:
     return json.loads(path.read_text())
 
 
-def download(url: str, destination: Path) -> Path | None:
-    """Downloads a year file, or returns None on 404 (not published yet)."""
+def retry_wait(response: Any, attempt: int) -> float:
+    """Seconds before the next attempt: the server's Retry-After, else 30 s doubling, at most 10 min."""
+    try:
+        return min(600.0, max(1.0, float(response.headers.get("Retry-After", ""))))
+    except ValueError:
+        return min(600.0, 30.0 * 2 ** attempt)
+
+
+def download(url: str, destination: Path, *, attempts: int = 6) -> Path | None:
+    """Downloads a year file, or returns None on 404 (not published yet).
+
+    The CHC server limits the request rate (429) during a first build, which reads one file
+    per year: those answers and 5xx are tried again after a wait.
+    """
     import requests
 
-    with requests.get(url, stream=True, timeout=180) as response:
-        if response.status_code == 404:
-            return None
-        response.raise_for_status()
-        partial = destination.with_suffix(".partial")
-        with partial.open("wb") as handle:
-            for block in response.iter_content(1 << 20):
-                handle.write(block)
-        partial.rename(destination)
-    return destination
+    for attempt in range(attempts):
+        with requests.get(url, stream=True, timeout=180) as response:
+            if response.status_code == 404:
+                return None
+            if response.status_code in RETRY_STATUS and attempt < attempts - 1:
+                wait = retry_wait(response, attempt)
+                print(f"{response.status_code} from {url}; next attempt in {wait:.0f} s", flush=True)
+                time.sleep(wait)
+                continue
+            response.raise_for_status()
+            partial = destination.with_suffix(".partial")
+            with partial.open("wb") as handle:
+                for block in response.iter_content(1 << 20):
+                    handle.write(block)
+            partial.rename(destination)
+            return destination
+    raise AssertionError("unreachable")
 
 
 def fetch_year(config: dict[str, Any], year: int, directory: Path) -> Path | None:

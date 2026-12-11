@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 import xarray as xr
@@ -70,6 +71,21 @@ class ChirpsTest(unittest.TestCase):
                 np.testing.assert_allclose(store["precipitation_anom"].isel(time=36, latitude=0, longitude=0).values,
                                            25.0, atol=0.25)
                 self.assertTrue(np.isnan(store["precipitation"].isel(time=0, latitude=2, longitude=3).values))
+
+    def test_download_waits_and_tries_again_when_rate_limited(self) -> None:
+        def response(status: int, headers: dict[str, str] | None = None) -> mock.MagicMock:
+            answer = mock.MagicMock(status_code=status, headers=headers or {})
+            answer.__enter__.return_value = answer
+            answer.iter_content.return_value = [b"data"]
+            return answer
+
+        answers = [response(429, {"Retry-After": "7"}), response(503), response(200)]
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch("requests.get", side_effect=answers), \
+                mock.patch("time.sleep") as sleep:
+            path = convert.download("https://example.org/year.nc", Path(directory) / "year.nc")
+            self.assertEqual(path.read_bytes(), b"data")
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [7.0, 60.0])
 
     def test_missing_climatology_after_stores_exist_raises(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

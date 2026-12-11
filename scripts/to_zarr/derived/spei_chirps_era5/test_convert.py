@@ -69,6 +69,20 @@ class SpeiTest(unittest.TestCase):
         self.assertAlmostEqual(float(xi[0]), 50.0, delta=3.0)
         self.assertAlmostEqual(float(alpha[0]), 30.0, delta=2.0)
 
+    def test_inputs_without_a_store_are_named(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            targets = convert.input_targets(CONFIG, f"{directory}/chirps", f"{directory}/era5")
+            self.assertEqual(convert.missing_inputs(targets), [f"{directory}/chirps", f"{directory}/era5"])
+
+    def test_run_waits_for_the_whole_baseline(self) -> None:
+        chirps_ds, era5_ds = make_inputs()
+        with tempfile.TemporaryDirectory() as directory:
+            target = common.local_target(Path(directory))
+            # CHIRPS still being built: 1981–1984 of a 1981–1985 baseline.
+            convert.run(CONFIG, target, chirps_ds.isel(time=slice(0, 48)), era5_ds, rows=2)
+            self.assertFalse(convert.params_exists(CONFIG, target))
+            self.assertEqual(common.stored_times(target, "timeChunked").size, 0)
+
     def test_end_to_end_calibration_and_contract(self) -> None:
         chirps_ds, era5_ds = make_inputs()
         with tempfile.TemporaryDirectory() as directory:
