@@ -55,6 +55,8 @@ CDF_EPS = 1e-6
 # Latitude rows computed at a time. The calibration holds the 240 baseline months of a band in
 # several float64 copies: about 7 GB per 100 rows of the 7200 column grid, so 600 rows do not fit.
 ROWS = 100
+# A year of months needs far less: bands of the height of a timeChunked chunk read each chunk once.
+MONTH_ROWS = 600
 LICENSE = (
     "Derived by UNEP/GRID-Geneva from CHIRPS v3.0 (Climate Hazards Center, UC Santa Barbara) "
     "and ERA5-Land monthly averaged data (Copernicus Climate Change Service / ECMWF). "
@@ -284,7 +286,7 @@ def history_line(times: np.ndarray, baseline: list[int]) -> str:
 
 def build_month_dataset(config: dict[str, Any], times_to_write: np.ndarray,
                         all_common: np.ndarray, chirps_ds: xr.Dataset, era5_ds: xr.Dataset,
-                        params: xr.Dataset, *, rows: int = ROWS) -> xr.Dataset:
+                        params: xr.Dataset, *, rows: int = MONTH_ROWS) -> xr.Dataset:
     """Computes `spei3` and `spei12` for `times_to_write` in latitude bands."""
     scales = [int(s) for s in config["scales"]]
     max_scale = max(scales)
@@ -408,6 +410,8 @@ def run(config: dict[str, Any], target: common.Target, chirps_ds: xr.Dataset, er
             break
         year_times = shared[np.array([int(str(t)[:4]) == year for t in shared])]
         wrote_any = False
+        # Both stores usually wait for the same months: those are computed once.
+        computed: tuple[bytes, xr.Dataset] | None = None
         for store, chunks in config["stores"].items():
             existing = common.stored_times(target, store)
             if existing.size:
@@ -417,7 +421,9 @@ def run(config: dict[str, Any], target: common.Target, chirps_ds: xr.Dataset, er
                 todo = year_times
             if not todo.size:
                 continue
-            part = build_month_dataset(config, todo, shared, chirps_ds, era5_ds, params, rows=rows)
+            if computed is None or computed[0] != todo.tobytes():
+                computed = (todo.tobytes(), build_month_dataset(config, todo, shared, chirps_ds, era5_ds, params))
+            part = computed[1]
             if existing.size:
                 part.attrs["history"] = history_line(np.concatenate([existing[:1], todo[-1:]]), config["baseline"])
             specs = encodings([int(s) for s in config["scales"]])
