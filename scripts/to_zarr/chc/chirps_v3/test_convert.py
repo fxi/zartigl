@@ -72,6 +72,21 @@ class ChirpsTest(unittest.TestCase):
                                            25.0, atol=0.25)
                 self.assertTrue(np.isnan(store["precipitation"].isel(time=0, latitude=2, longitude=3).values))
 
+    def test_values_beyond_the_packing_are_stored_at_its_limit(self) -> None:
+        values = np.full((1, LAT.size, LON.size), 100.0, np.float32)
+        values[0, 0, 0] = 7676.0
+        coords = {"latitude": LAT.astype(np.float64), "longitude": LON.astype(np.float64)}
+        precip = xr.DataArray(values, dims=contract.DIMS, name="precipitation",
+                              coords={"time": [np.datetime64("1998-08-01", "ns")], **coords})
+        normals = xr.Dataset(
+            {"precipitation": (("month", "latitude", "longitude"), np.full((12, LAT.size, LON.size), 100.0, np.float32))},
+            coords=coords, attrs={"baseline": [1981, 2000]})
+        result = convert.dataset(precip, normals)
+        limit = 32766 * convert.SCALES["precipitation"]
+        self.assertAlmostEqual(float(result["precipitation"][0, 0, 0]), limit, places=2)
+        self.assertAlmostEqual(float(result["precipitation_anom"][0, 0, 0]), limit, places=2)
+        self.assertEqual(float(result["precipitation"][0, 1, 1]), 100.0)
+
     def test_download_waits_and_tries_again_when_rate_limited(self) -> None:
         def response(status: int, headers: dict[str, str] | None = None) -> mock.MagicMock:
             answer = mock.MagicMock(status_code=status, headers=headers or {})

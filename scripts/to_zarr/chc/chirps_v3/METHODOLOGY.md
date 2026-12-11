@@ -12,7 +12,7 @@
 2. Months are stamped at the first day of the calendar month (`YYYY-MM-01T00:00:00Z`), encoded as integer `hours since 1980-01-01 00:00:00` in a single chunk.
 3. A `1981–2000` calendar-month climatology (`climatology_1981_2000.zarr`, strictly starting in 1981 — no 1980 fabricated) is computed once over the 20 baseline years (fill where fewer than two-thirds of the baseline years are valid).
 4. Monthly departures (`precipitation_anom`) are computed as each month minus its `1981–2000` calendar-month mean.
-5. Both variables are stored as `int16` (`scale_factor = 0.2`, `_FillValue = -32768`, `blosc/lz4`) in dual consolidated Zarr v2 stores (`timeChunked.zarr` and `geoChunked.zarr`), with all-fill ocean chunks omitted.
+5. Both variables are stored as `int16` (`scale_factor = 0.2`, `_FillValue = -32768`, `blosc/lz4`) in dual consolidated Zarr v2 stores (`timeChunked.zarr` and `geoChunked.zarr`), with all-fill ocean chunks omitted. Values beyond ±6553.2 mm, the limit of this packing, are stored as that limit: the source holds a few such cells (August 1998 over the Falkland Islands, up to 7676 mm in the month).
 
 ## Variables
 

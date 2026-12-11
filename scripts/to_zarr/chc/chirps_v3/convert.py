@@ -253,10 +253,14 @@ def dataset(precip: xr.DataArray, normals: xr.Dataset) -> xr.Dataset:
     months = calendar_months(precip["time"].values)
     values = precip.values.astype(np.float32)
     anom = (values - normals["precipitation"].values[months]).astype(np.float32)
+    # The source holds a few cells beyond what int16 at this scale stores (August 1998, Falkland
+    # Islands: up to 7676 mm in the month, where a year brings about 600 mm). They are kept, at the limit.
     for name, array in (("precipitation", values), ("precipitation_anom", anom)):
-        limit = 32767 * SCALES[name]
-        if np.nanmax(np.abs(array), initial=0) >= limit:
-            raise RuntimeError(f"{name} beyond ±{limit:g}: the int16 packing would overflow")
+        limit = np.float32(32766 * SCALES[name])
+        beyond = int(np.count_nonzero(np.abs(array) > limit))
+        if beyond:
+            print(f"{name}: {beyond} cells beyond ±{limit:g} mm stored as ±{limit:g}", flush=True)
+            np.clip(array, -limit, limit, out=array)
     baseline = [int(year) for year in normals.attrs["baseline"]]
     reference = f"Departure from the {baseline[0]}–{baseline[1]} monthly climatology of the same calendar month"
     result = xr.Dataset(
@@ -284,7 +288,8 @@ def dataset(precip: xr.DataArray, normals: xr.Dataset) -> xr.Dataset:
         "license": LICENSE,
         "history": history_line(precip["time"].values, baseline),
         "comment": f"Monthly totals (mm) and departures from the {baseline[0]}–{baseline[1]} calendar-month mean. "
-                   "Months are stamped at their first day. Starts in 1981 (no 1980 fabricated).",
+                   "Months are stamped at their first day. Starts in 1981 (no 1980 fabricated). "
+                   f"Values beyond ±{32766 * SCALES['precipitation']:g} mm are stored as that limit.",
         "references": "https://doi.org/10.1038/sdata.2015.66",
     }
     return result
