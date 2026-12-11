@@ -14,8 +14,9 @@
    - `ssrd` (from `surface_solar_radiation_downwards`, `ssrd` in `J m-2` daily-mean accumulation): `W m-2 = ssrd / 86400` (`int16`, scale `0.05`). Days-in-month is **not** multiplied because ERA5-Land monthly means store the average daily accumulation.
    - `pev` (from `potential_evaporation`, `pev` in `m` daily-mean water equivalent, negative upward in ECMWF convention): `mm = -1000 * pev * days_in_month` (`int16`, scale `0.2`). Positive values denote upward atmospheric water demand (monthly total in `mm/month`), directly comparable to CHIRPS monthly precipitation for `P - PET`.
    - `swvl1` (from `volumetric_soil_water_layer_1`, `swvl1` in `m3 m-3`): stored directly (`int16`, scale `0.0001`).
-4. A `1981–2000` calendar-month climatology (`climatology_1981_2000.zarr`, matching the joint CHIRPS/SPEI baseline) is computed once over the 20 baseline years. Monthly departures (`tas_anom`, `ssrd_anom`, `pev_anom`, `swvl1_anom`) are stored alongside the absolute fields.
-5. Ocean cells are fill (`-32768`, decoded as `NaN`); all-fill chunks are omitted. Dual consolidated Zarr v2 stores (`timeChunked.zarr`, `geoChunked.zarr`) are compressed with `blosc/lz4`.
+4. The accumulated fields (`ssrd`, `pev`) of September 2022 to February 2024 are wrong in the monthly means (about 0.56 of the daily total), a [known issue](https://confluence.ecmwf.int/display/CKB/ERA5-Land:+data+documentation) that ECMWF does not correct in place. For these months they are read from the monthly means by hour of day at 00:00, which hold the daily totals, as ECMWF advises.
+5. A `1981–2000` calendar-month climatology (`climatology_1981_2000.zarr`, matching the joint CHIRPS/SPEI baseline) is computed once over the 20 baseline years. Monthly departures (`tas_anom`, `ssrd_anom`, `pev_anom`, `swvl1_anom`) are stored alongside the absolute fields.
+6. Ocean cells are fill (`-32768`, decoded as `NaN`); all-fill chunks are omitted. Dual consolidated Zarr v2 stores (`timeChunked.zarr`, `geoChunked.zarr`) are compressed with `blosc/lz4`.
 
 ## Variables
 

@@ -8063,7 +8063,7 @@
       "description": {
         "en": "Standardized Precipitation-Evapotranspiration Index: how unusual the water balance (CHIRPS v3.0 precipitation minus ERA5-Land potential evapotranspiration) is for the calendar month, against 1981–2000, in standard deviations. Below −1 is drier than usual, below −2 extremely dry; above 1 wetter. 0.05° (about 5 km), land between 60° S and 60° N, monthly from 1981. Computed by UNEP/GRID-Geneva; a climatic drought index, not a measure of soil or ground water. Summed over 3 months: seasonal drought, as felt by crops and pastures."
       },
-      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/9ef34fb4-a995-433f-a3a2-484b02ed68d9/v1/index.html",
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/9ef34fb4-a995-433f-a3a2-484b02ed68d9/v2/index.html",
       "category": "land",
       "tags": [
         "drought",
@@ -8129,7 +8129,7 @@
       "description": {
         "en": "Standardized Precipitation-Evapotranspiration Index: how unusual the water balance (CHIRPS v3.0 precipitation minus ERA5-Land potential evapotranspiration) is for the calendar month, against 1981–2000, in standard deviations. Below −1 is drier than usual, below −2 extremely dry; above 1 wetter. 0.05° (about 5 km), land between 60° S and 60° N, monthly from 1981. Computed by UNEP/GRID-Geneva; a climatic drought index, not a measure of soil or ground water. Summed over 12 months: long drought, as felt by rivers, reservoirs and ground water."
       },
-      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/f52db2ce-2c60-4e25-9492-a33a5603d8d9/v1/index.html",
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/f52db2ce-2c60-4e25-9492-a33a5603d8d9/v2/index.html",
       "category": "land",
       "tags": [
         "drought",

@@ -74,6 +74,13 @@ CDS_VARIABLES = [
     "volumetric_soil_water_layer_1",
 ]
 SOURCE_NAMES = {"tas": "t2m", "ssrd": "ssrd", "pev": "pev", "swvl1": "swvl1"}
+CDS_NAMES = {"ssrd": "surface_solar_radiation_downwards", "pev": "potential_evaporation"}
+# Fields accumulated over the day. Their monthly means of September 2022 to February 2024 are wrong
+# (about 0.56 of the daily total) in "monthly_averaged_reanalysis": known issue 7 of
+# https://confluence.ecmwf.int/display/CKB/ERA5-Land:+data+documentation, which gives the means by
+# hour of day at 00:00 as the correct values.
+ACCUMULATED = ("ssrd", "pev")
+FAULTY_ACCUMULATIONS = ((2022, 9), (2024, 2))
 SCALES = {
     "tas": 0.01,
     "tas_anom": 0.005,
@@ -119,12 +126,69 @@ def last_available(dataset_id: str) -> date:
     return date.fromisoformat(end[:10])
 
 
+def retrieve(config: dict[str, Any], request: dict[str, Any], directory: Path, name: str) -> Path:
+    """One CDS request as a single NetCDF file; a zip of several files is merged."""
+    target = directory / f"{name}.nc"
+    cds_client().retrieve(config["dataset"], request, str(target))
+    if not zipfile.is_zipfile(target):
+        return target
+    extract = directory / f"{name}-unzip"
+    extract.mkdir(exist_ok=True)
+    with zipfile.ZipFile(target) as archive:
+        archive.extractall(extract)
+    nc_files = sorted(extract.glob("*.nc"))
+    if not nc_files:
+        raise RuntimeError(f"ERA5-Land {name}: zip contained no NetCDF files")
+    if len(nc_files) == 1:
+        return nc_files[0]
+    merged = directory / f"{name}-merged.nc"
+    datasets = [xr.open_dataset(path) for path in nc_files]
+    try:
+        xr.merge(datasets, compat="override").to_netcdf(merged)
+    finally:
+        for ds in datasets:
+            ds.close()
+    return merged
+
+
+def faulty_months(year: int, months: list[int]) -> list[int]:
+    """Months whose accumulated fields are wrong in the monthly means (FAULTY_ACCUMULATIONS)."""
+    first, last = FAULTY_ACCUMULATIONS
+    return [month for month in months if first <= (year, month) <= last]
+
+
+def time_name(ds: xr.Dataset) -> str:
+    return "valid_time" if "valid_time" in ds.dims or "valid_time" in ds.coords else "time"
+
+
+def replace_accumulations(path: Path, fixed: Path, destination: Path) -> Path:
+    """Copy of the monthly means `path` with the accumulated fields of the months in `fixed`."""
+    with xr.open_dataset(path) as source, xr.open_dataset(fixed) as other:
+        data, good = source.load(), other.load()
+    months = data[time_name(data)].values.astype("datetime64[M]")
+    replaced = np.isin(months, good[time_name(good)].values.astype("datetime64[M]"))
+    if replaced.sum() != good.sizes[time_name(good)]:
+        raise RuntimeError("the by-hour-of-day months are not all in the monthly means")
+    for name in ACCUMULATED:
+        variable = SOURCE_NAMES[name]
+        values = data[variable].transpose(time_name(data), ...).values.copy()
+        ratio = float(np.nanmean(good[variable].values) / np.nanmean(values[replaced]))
+        values[replaced] = good[variable].transpose(time_name(good), ...).values
+        data[variable] = (data[variable].transpose(time_name(data), ...).dims, values, data[variable].attrs)
+        print(f"{variable}: {int(replaced.sum())} months from the by-hour-of-day means, "
+              f"{ratio:.2f} times the faulty monthly means", flush=True)
+    data.to_netcdf(destination)
+    return destination
+
+
 def fetch_year(config: dict[str, Any], year: int, directory: Path, months: list[int]) -> Path | None:
-    """Downloads one year (or subset of months) of ERA5-Land monthly means from CDS."""
+    """Downloads one year (or subset of months) of ERA5-Land monthly means from CDS.
+
+    The accumulated fields of September 2022 to February 2024 are wrong in the monthly means, a
+    known issue ECMWF does not correct: they are read from the means by hour of day, at 00:00.
+    """
     if not months:
         return None
-    target = directory / f"era5-land-{year}.nc"
-    client = cds_client()
     request = {
         "product_type": ["monthly_averaged_reanalysis"],
         "variable": CDS_VARIABLES,
@@ -134,26 +198,17 @@ def fetch_year(config: dict[str, Any], year: int, directory: Path, months: list[
         "data_format": "netcdf",
         "download_format": "unarchived",
     }
-    client.retrieve(config["dataset"], request, str(target))
-    if zipfile.is_zipfile(target):
-        extract = directory / f"era5-land-{year}-unzip"
-        extract.mkdir(exist_ok=True)
-        with zipfile.ZipFile(target) as archive:
-            archive.extractall(extract)
-        nc_files = sorted(extract.glob("*.nc"))
-        if not nc_files:
-            raise RuntimeError(f"ERA5-Land {year}: zip contained no NetCDF files")
-        if len(nc_files) == 1:
-            return nc_files[0]
-        merged = directory / f"era5-land-{year}-merged.nc"
-        datasets = [xr.open_dataset(path) for path in nc_files]
-        try:
-            xr.merge(datasets, compat="override").to_netcdf(merged)
-        finally:
-            for ds in datasets:
-                ds.close()
-        return merged
-    return target
+    path = retrieve(config, request, directory, f"era5-land-{year}")
+    faulty = faulty_months(year, months)
+    if not faulty:
+        return path
+    fixed = retrieve(config, {
+        **request,
+        "product_type": ["monthly_averaged_reanalysis_by_hour_of_day"],
+        "variable": [CDS_NAMES[name] for name in ACCUMULATED],
+        "month": [f"{month:02d}" for month in faulty],
+    }, directory, f"era5-land-{year}-accumulations")
+    return replace_accumulations(path, fixed, directory / f"era5-land-{year}-corrected.nc")
 
 
 def days_in_month_array(times: np.ndarray) -> np.ndarray:

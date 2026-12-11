@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 import xarray as xr
@@ -57,6 +58,37 @@ def write_year(directory: Path, year: int, months: list[int], temp_shift: float 
 
 
 class Era5LandTest(unittest.TestCase):
+    def test_faulty_accumulations_come_from_the_means_by_hour_of_day(self) -> None:
+        self.assertEqual(convert.faulty_months(2022, list(range(1, 13))), [9, 10, 11, 12])
+        self.assertEqual(convert.faulty_months(2024, list(range(1, 13))), [1, 2])
+        self.assertEqual(convert.faulty_months(2021, list(range(1, 13))), [])
+        requests = []
+
+        def retrieve(_config, request, directory, name):
+            requests.append(request)
+            months = [int(month) for month in request["month"]]
+            path = write_year(directory, 2022, months)
+            if "accumulations" not in name:
+                # The faulty monthly means hold about half of the daily totals from September.
+                with xr.open_dataset(path) as source:
+                    data = source.load()
+                late = data["valid_time"].dt.month.values >= 9
+                for name_ in ("ssrd", "pev"):
+                    data[name_].values[late] *= 0.56
+                path = directory / "faulty.nc"
+                data.to_netcdf(path)
+            return path
+
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(convert, "retrieve", retrieve):
+            path = convert.fetch_year(CONFIG, 2022, Path(directory), list(range(1, 13)))
+            year = convert.read_year(path)
+        self.assertEqual(requests[1]["product_type"], ["monthly_averaged_reanalysis_by_hour_of_day"])
+        self.assertEqual(requests[1]["month"], ["09", "10", "11", "12"])
+        self.assertEqual(requests[1]["variable"], ["surface_solar_radiation_downwards", "potential_evaporation"])
+        np.testing.assert_allclose(year["ssrd"].values[:, 1, 1], 200.0, rtol=1e-5)
+        np.testing.assert_allclose(year["pev"].values[8:, 1, 1] / [30, 31, 30, 31], 5.0, rtol=1e-5)
+        self.assertEqual(year.sizes["time"], 12)
+
     def test_unit_sign_conversions_and_contract(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             files = {
