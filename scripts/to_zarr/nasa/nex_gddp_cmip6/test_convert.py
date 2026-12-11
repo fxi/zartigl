@@ -90,6 +90,46 @@ class Cmip6Test(unittest.TestCase):
                 np.testing.assert_allclose(store["tas_anom_ssp585_median"].isel(time=0, latitude=0, longitude=0).values, 4.0, atol=0.02)
                 np.testing.assert_allclose(store["tas_anom_ssp585_iqr"].isel(time=0, latitude=0, longitude=0).values, 2.0, atol=0.02)
 
+    def test_interrupted_build_resumes_without_reading_again(self) -> None:
+        lat = np.array([-0.5, 0.5], np.float64)
+        lon = np.array([17.5, 18.0, 18.5], np.float64)
+        calls: list[tuple[str, str, str, int]] = []
+        broken = {2071}
+
+        def loader(model: str, scenario: str, var: str, year: int) -> xr.DataArray:
+            if year in broken:
+                raise OSError("connection lost")
+            calls.append((model, scenario, var, year))
+            times = np.array([np.datetime64(f"{year:04d}-{m:02d}-01", "ns") for m in range(1, 13)])
+            vals = np.full((12, 2, 3), 0.0 if scenario == "historical" else float(year - 2000), dtype=np.float32)
+            return xr.DataArray(vals, coords={"time": times, "latitude": lat, "longitude": lon},
+                                dims=("time", "latitude", "longitude"), name=var)
+
+        with tempfile.TemporaryDirectory() as directory:
+            target = common.local_target(Path(directory))
+            self.assertIn("missing", convert.plan(CONFIG, target))
+            self.assertFalse(convert.run(CONFIG, target, models=["M1", "M2"], loader=loader, budget=-1.0))
+            self.assertEqual(calls, [])
+            with self.assertRaises(OSError):
+                convert.run(CONFIG, target, models=["M1", "M2"], loader=loader)
+            self.assertIn("1/2 years written for 2 models; run resumes it", convert.plan(CONFIG, target))
+            calls.clear()
+            broken.clear()
+            self.assertTrue(convert.run(CONFIG, target, models=["M1", "M2"], loader=loader))
+            self.assertEqual({call[3] for call in calls}, {2071})
+            self.assertIn("nothing to do", convert.plan(CONFIG, target))
+            store = xr.open_zarr(target.store("geoChunked"), consolidated=True, zarr_format=2)
+            np.testing.assert_allclose(store["tas_anom_ssp245_median"].isel(latitude=0, longitude=0).values,
+                                       [31.0] * 12 + [71.0] * 12, atol=0.02)
+
+    def test_ensemble_statistics_of_cells_some_models_miss(self) -> None:
+        stack = np.array([1.0, 2.0, 3.0, 4.0, 5.0], np.float32)[:, None, None] * np.ones((5, 1, 3), np.float32)
+        stack[:, 0, 1] = np.nan
+        stack[0, 0, 2] = np.nan
+        median, iqr = convert.ensemble_stats(stack)
+        np.testing.assert_allclose(median[0], [3.0, np.nan, 3.5])
+        np.testing.assert_allclose(iqr[0], [2.0, np.nan, 1.5])
+
 
 if __name__ == "__main__":
     unittest.main()

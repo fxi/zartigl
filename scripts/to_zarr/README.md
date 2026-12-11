@@ -376,4 +376,7 @@ Frozen one-shot build from the public AWS S3 bucket `s3://nex-gddp-cmip6/`
 per model, subtracts each model's `1985–2014` historical calendar-month mean,
 and stores the multi-model ensemble median and interquartile range (`IQR = p75 − p25`)
 for `ssp245` and `ssp585` over `2031–2060` and `2071–2100`. Publishes to
-`zarr/nasa/nex-gddp-cmip6/v1/{timeChunked,geoChunked}.zarr`.
+`zarr/nasa/nex-gddp-cmip6/v1/{timeChunked,geoChunked}.zarr`. The build reads
+about 10 000 files of 250 MB, eight at a time (`--jobs`), and resumes after its
+budget or an interruption: each model's baseline is kept under `baselines/`
+and the years written are listed in the attributes of `timeChunked.zarr`.
