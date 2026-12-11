@@ -349,17 +349,23 @@ is a no-op).
 Monthly global 0.1° land reanalysis from C3S CDS
 (`reanalysis-era5-land-monthly-means`, `1980`–present), authenticated via
 `CDS_KEY` (env / `.env`) or `~/.cdsapirc`, with `1981–2000` anomalies.
-Variables: `tas` (°C), `ssrd` (W m⁻²), `pev` (mm/month, positive upward),
-`swvl1` (m³ m⁻³), plus `*_anom`. Publishes to
+Variables: `tas` (°C), `ssrd` (W m⁻²), `pev` (mm/month, positive upward, an
+open-water evaporation), `swvl1` (m³ m⁻³) and `et0` (mm/month), the FAO-56
+Penman-Monteith reference evapotranspiration computed here from the
+temperature by hour of day, the dewpoint, the pressure, the radiation and the
+ERA5 10 m wind speed, plus `*_anom`. Publishes to
 `zarr/ecmwf/era5-land-monthly/v3/{timeChunked,geoChunked}.zarr`.
 
 ## Derived SPEI-3 & SPEI-12 (`derived/spei_chirps_era5`)
 
-Reads `precipitation` (0.05°) from `chc/chirps_v3` and `pev` (0.1°, bilinearly
-interpolated to 0.05°) from `ecmwf/era5_land`, computes `D = P − PET` and
+Reads `precipitation` (0.05°) from `chc/chirps_v3` and `et0` (0.1°, bilinearly
+interpolated to 0.05°) from `ecmwf/era5_land`, computes `D = P − ET0` and
 complete 3- and 12-month rolling sums, and fits 3-parameter log-logistic
-distributions per calendar month over `1981–2000` via vectorized L-moments
-(Vicente-Serrano et al. 2010; saved in `params_1981_2000.zarr`). Variables:
+distributions per calendar month over `1981–2000` by unbiased
+probability-weighted moments (Vicente-Serrano et al. 2010; Beguería et al.
+2014; saved in `params_1981_2000.zarr`). Hyper-arid cells (`P / ET0 < 0.05`)
+are fill. Its `METHODOLOGY.md` explains why the first version, on `pev`, was
+withdrawn. Runs in the `derived` job, after its inputs. Variables:
 `spei3` and `spei12` (unitless, int16 at 0.001). Publishes to
 `zarr/derived/spei-chirps-era5/v2/{timeChunked,geoChunked}.zarr`.
 

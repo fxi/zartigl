@@ -14,13 +14,19 @@
 #   "zarr>=3",
 # ]
 # ///
-"""SPEI-3 and SPEI-12 from CHIRPS v3.0 precipitation and ERA5-Land PET → Zarr on the zartigl bucket.
+"""SPEI-3 and SPEI-12 from CHIRPS v3.0 precipitation and ERA5-Land reference evapotranspiration
+→ Zarr on the zartigl bucket.
 
 Reads `precipitation` (0.05°, mm/month) from `zarr/chc/chirps-v3/v3.0/timeChunked.zarr` and
-`pev` (0.1°, mm/month, positive upward) from `zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr`,
-bilinearly interpolates `pev` onto the 0.05° CHIRPS grid, and computes `spei3` and `spei12`
+`et0` (0.1°, mm/month, FAO-56 Penman-Monteith) from `zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr`,
+bilinearly interpolates `et0` onto the 0.05° CHIRPS grid, and computes `spei3` and `spei12`
 using a 3-parameter log-logistic distribution fitted per calendar month on the 1981–2000
-baseline via Probability-Weighted Moments (Vicente-Serrano et al. 2010).
+baseline via Probability-Weighted Moments (Vicente-Serrano et al. 2010). Hyper-arid cells
+(precipitation below 5 % of the reference evapotranspiration over the baseline) are fill.
+
+The evapotranspiration must be a reference evapotranspiration: the ERA5-Land `pev`, an open-water
+evaporation, is several times larger and drifts, and made the first version of these stores
+unusable (see METHODOLOGY.md, "Withdrawn version").
 
 Usage:
   uv run scripts/to_zarr/derived/spei_chirps_era5/convert.py calibrate [--local DIR] [--force]
@@ -39,6 +45,7 @@ from pathlib import Path
 import sys
 import time
 from typing import Any
+import warnings
 
 import numpy as np
 from scipy.special import ndtri
@@ -55,6 +62,10 @@ CDF_EPS = 1e-6
 # Latitude rows computed at a time. The calibration holds the 240 baseline months of a band in
 # several float64 copies: about 7 GB per 100 rows of the 7200 column grid, so 600 rows do not fit.
 ROWS = 100
+PET_VARIABLE = "et0"
+# Aridity index P / ET0 below which a cell is hyper-arid (UNEP 1992): its water balance is the
+# evapotranspiration alone and the index means nothing.
+HYPER_ARID = 0.05
 # A year of months needs far less: bands of the height of a timeChunked chunk read each chunk once.
 MONTH_ROWS = 600
 LICENSE = (
@@ -108,6 +119,10 @@ def fit_loglogistic_lmoments(samples: np.ndarray, min_samples: int) -> tuple[np.
     the official R `SPEI` package (Vicente-Serrano et al. 2010 / Begueria et al. 2014): identical to
     the 3-parameter log-logistic for right-skewed samples (kappa < 0, beta = -1/kappa) and smooth
     without NaN holes for symmetric (kappa = 0) or left-skewed (kappa > 0) pixels.
+
+    The probability-weighted moments w_s = E[X (1 - F)^s] are the unbiased estimators,
+    w_s = 1/n sum_i C(n - i, s) / C(n - 1, s) x_(i), which Begueria et al. (2014) found to give
+    better fits than the plotting-position estimator of the original formulation.
     """
     n_max = samples.shape[0]
     spatial = samples.shape[1:]
@@ -118,13 +133,13 @@ def fit_loglogistic_lmoments(samples: np.ndarray, min_samples: int) -> tuple[np.
     ordered = np.sort(np.where(valid, flat, np.inf), axis=0)
     idx = np.arange(1, n_max + 1, dtype=np.float64)[:, None]
     mask = idx <= count[None, :]
-    safe_n = np.maximum(count, 1)[None, :]
-    one_minus_f = np.where(mask, 1.0 - (idx - 0.35) / safe_n, 0.0)
+    n = np.maximum(count, 3)[None, :].astype(np.float64)
+    above = np.where(mask, n - idx, 0.0)
     vals = np.where(mask, ordered, 0.0)
 
-    w0 = vals.sum(axis=0) / np.maximum(count, 1)
-    w1 = (vals * one_minus_f).sum(axis=0) / np.maximum(count, 1)
-    w2 = (vals * one_minus_f * one_minus_f).sum(axis=0) / np.maximum(count, 1)
+    w0 = vals.sum(axis=0) / n[0]
+    w1 = (vals * above / (n - 1.0)).sum(axis=0) / n[0]
+    w2 = (vals * above * (above - 1.0) / ((n - 1.0) * (n - 2.0))).sum(axis=0) / n[0]
 
     l1 = w0
     l2 = w0 - 2.0 * w1
@@ -138,7 +153,7 @@ def fit_loglogistic_lmoments(samples: np.ndarray, min_samples: int) -> tuple[np.
         alpha = l2 / g
         xi = np.where(small, l1, l1 - alpha * (1.0 - g) / safe_k)
 
-    ok = (count >= min_samples) & np.isfinite(xi) & np.isfinite(alpha) & np.isfinite(kappa)
+    ok = (count >= max(min_samples, 3)) & np.isfinite(xi) & np.isfinite(alpha) & np.isfinite(kappa)
     ok &= (l2 > 1e-12) & (alpha > 0.0) & (np.abs(kappa) < 0.99)
     xi = np.where(ok, xi, np.nan).astype(np.float32).reshape(spatial)
     alpha = np.where(ok, alpha, np.nan).astype(np.float32).reshape(spatial)
@@ -168,9 +183,9 @@ def loglogistic_to_spei(values: np.ndarray, xi: np.ndarray, alpha: np.ndarray,
     return np.where(valid, spei, np.nan).astype(np.float32)
 
 
-def interpolate_pet_to_chirps(pev: xr.DataArray, lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
-    """Bilinearly interpolates ERA5-Land `pev` (time, lat, lon) onto the 0.05° CHIRPS grid."""
-    return pev.interp(latitude=lat, longitude=lon, method="linear").values.astype(np.float32)
+def interpolate_pet_to_chirps(pet: xr.DataArray, lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
+    """Bilinearly interpolates the ERA5-Land evapotranspiration (time, lat, lon) onto the 0.05° CHIRPS grid."""
+    return pet.interp(latitude=lat, longitude=lon, method="linear").values.astype(np.float32)
 
 
 def common_times(chirps_ds: xr.Dataset, era5_ds: xr.Dataset, first_year: int) -> np.ndarray:
@@ -210,18 +225,22 @@ def calibrate(config: dict[str, Any], target: common.Target, chirps_ds: xr.Datas
     xi_all = np.full(shape, np.nan, dtype=np.float32)
     alpha_all = np.full(shape, np.nan, dtype=np.float32)
     kappa_all = np.full(shape, np.nan, dtype=np.float32)
+    aridity = np.full((lat.size, lon.size), np.nan, dtype=np.float32)
 
     for r0 in range(0, lat.size, rows):
         r1 = min(r0 + rows, lat.size)
         band_lat = lat[r0:r1]
         p_band = chirps_ds["precipitation"].sel(time=load_times).isel(latitude=slice(r0, r1)).values.astype(np.float32)
         lat_pad = 0.2
-        e_sub = era5_ds["pev"].sel(
+        e_sub = era5_ds[PET_VARIABLE].sel(
             time=load_times,
             latitude=slice(float(band_lat[0]) - lat_pad, float(band_lat[-1]) + lat_pad),
         ).load()
         pet_band = interpolate_pet_to_chirps(e_sub, band_lat, lon)
         balance = (p_band - pet_band).astype(np.float32)
+        with warnings.catch_warnings(), np.errstate(invalid="ignore", divide="ignore"):
+            warnings.simplefilter("ignore", RuntimeWarning)   # all-fill cells: the sea
+            aridity[r0:r1] = np.nanmean(p_band[in_base], axis=0) / np.nanmean(pet_band[in_base], axis=0)
         for s_idx, scale in enumerate(scales):
             rolled = rolling_sum_complete(balance, scale)
             for m in range(12):
@@ -232,11 +251,17 @@ def calibrate(config: dict[str, Any], target: common.Target, chirps_ds: xr.Datas
                 kappa_all[s_idx, m, r0:r1] = k
         print(f"calibrated rows {r0}–{r1} of {lat.size}", flush=True)
 
+    hyper_arid = ~(aridity >= HYPER_ARID)
+    for values in (xi_all, alpha_all, kappa_all):
+        values[:, :, hyper_arid] = np.nan
     result = xr.Dataset(
         {
             "xi": (("scale", "month", "latitude", "longitude"), xi_all),
             "alpha": (("scale", "month", "latitude", "longitude"), alpha_all),
             "kappa": (("scale", "month", "latitude", "longitude"), kappa_all),
+            "aridity": (("latitude", "longitude"), aridity, {
+                "long_name": f"Aridity index P / ET0 over {first}–{last}",
+                "comment": f"No parameters, so no SPEI, below {HYPER_ARID} (hyper-arid, UNEP 1992)"}),
         },
         coords={"scale": scales, "month": np.arange(1, 13), "latitude": lat, "longitude": lon},
         attrs={
@@ -279,7 +304,7 @@ def encodings(scales: list[int]) -> dict[str, dict[str, Any]]:
 def history_line(times: np.ndarray, baseline: list[int]) -> str:
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     first, last = (str(value)[:7] for value in (times[0], times[-1]))
-    return (f"{stamp}: months {first} to {last}; P (CHIRPS v3.0 0.05 deg) - PET (ERA5-Land 0.1 deg "
+    return (f"{stamp}: months {first} to {last}; P (CHIRPS v3.0 0.05 deg) - ET0 (FAO-56 Penman-Monteith, ERA5-Land 0.1 deg "
             f"bilinearly interpolated to 0.05 deg); log-logistic L-moments fit per calendar month "
             f"on {baseline[0]}–{baseline[1]}; by zartigl scripts/to_zarr/derived/spei_chirps_era5")
 
@@ -307,7 +332,7 @@ def build_month_dataset(config: dict[str, Any], times_to_write: np.ndarray,
         band_lat = lat[r0:r1]
         p_band = chirps_ds["precipitation"].sel(time=ctx_times).isel(latitude=slice(r0, r1)).values.astype(np.float32)
         lat_pad = 0.2
-        e_sub = era5_ds["pev"].sel(
+        e_sub = era5_ds[PET_VARIABLE].sel(
             time=ctx_times,
             latitude=slice(float(band_lat[0]) - lat_pad, float(band_lat[-1]) + lat_pad),
         ).load()
@@ -328,7 +353,8 @@ def build_month_dataset(config: dict[str, Any], times_to_write: np.ndarray,
             "long_name": f"{s}-month Standardized Precipitation-Evapotranspiration Index (CHIRPS v3.0 - ERA5-Land)",
             "units": "1",
             "comment": f"3-parameter log-logistic L-moments fit per calendar month on {baseline[0]}–{baseline[1]}; "
-                       "P (CHIRPS 0.05 deg) minus PET (ERA5-Land interpolated to 0.05 deg). Not a water table.",
+                       "P (CHIRPS 0.05 deg) minus the FAO-56 reference evapotranspiration (ERA5-Land, interpolated to 0.05 deg). "
+                       "Fill in hyper-arid cells. Not a water table.",
         })
         for s in scales
     }
@@ -336,7 +362,7 @@ def build_month_dataset(config: dict[str, Any], times_to_write: np.ndarray,
     ds["latitude"].attrs = {"standard_name": "latitude", "units": "degrees_north"}
     ds["longitude"].attrs = {"standard_name": "longitude", "units": "degrees_east"}
     ds.attrs = {
-        "title": "SPEI-3 and SPEI-12 from CHIRPS v3.0 precipitation and ERA5-Land PET (0.05 deg)",
+        "title": "SPEI-3 and SPEI-12 from CHIRPS v3.0 precipitation and ERA5-Land reference evapotranspiration (0.05 deg)",
         "source": f"Derived from {config['chirpsPrefix']} (CHIRPS v3.0) and {config['era5Prefix']} (ERA5-Land)",
         "license": LICENSE,
         "history": history_line(times_to_write, baseline),

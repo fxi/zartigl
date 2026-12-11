@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 from pathlib import Path
 import sys
 import tempfile
@@ -44,6 +45,7 @@ def make_inputs() -> tuple[xr.Dataset, xr.Dataset]:
     )
     precip = np.clip(precip, 0.0, None).astype(np.float32)
     precip[:, 2, 3] = np.nan  # ocean
+    precip[:, 1, 2] = 2.0  # desert: 2 mm of rain for 110 mm of evapotranspiration
     pev = np.full((times.size, e_lat.size, e_lon.size), 110.0, dtype=np.float32) + rng.normal(
         0, 5.0, size=(times.size, e_lat.size, e_lon.size)
     ).astype(np.float32)
@@ -52,7 +54,7 @@ def make_inputs() -> tuple[xr.Dataset, xr.Dataset]:
         coords={"time": times, "latitude": c_lat, "longitude": c_lon},
     )
     era5_ds = xr.Dataset(
-        {"pev": (("time", "latitude", "longitude"), pev)},
+        {"et0": (("time", "latitude", "longitude"), pev)},
         coords={"time": times, "latitude": e_lat, "longitude": e_lon},
     )
     return chirps_ds, era5_ds
@@ -68,6 +70,18 @@ class SpeiTest(unittest.TestCase):
         self.assertAlmostEqual(float(kappa[0]), -0.2, delta=0.015)
         self.assertAlmostEqual(float(xi[0]), 50.0, delta=3.0)
         self.assertAlmostEqual(float(alpha[0]), 30.0, delta=2.0)
+
+    def test_fit_uses_unbiased_sample_l_moments(self) -> None:
+        # Sample L-moments of Hosking (1990, eq. 2.1): means over all subsamples of the order statistics.
+        sample = np.random.default_rng(3).gamma(2.0, 40.0, size=20) - 60.0
+        subsets = lambda size: [sorted(c) for c in itertools.combinations(sample, size)]  # noqa: E731
+        l2 = np.mean([c[1] - c[0] for c in subsets(2)]) / 2
+        l3 = np.mean([c[2] - 2 * c[1] + c[0] for c in subsets(3)]) / 3
+        xi, alpha, kappa = convert.fit_loglogistic_lmoments(sample[:, None], min_samples=14)
+        self.assertAlmostEqual(float(kappa[0]), -l3 / l2, places=5)
+        g = np.pi * kappa[0] / np.sin(np.pi * kappa[0])
+        self.assertAlmostEqual(float(alpha[0]), l2 / g, places=3)
+        self.assertAlmostEqual(float(xi[0]), sample.mean() - alpha[0] * (1 - g) / kappa[0], places=3)
 
     def test_inputs_without_a_store_are_named(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -97,6 +111,8 @@ class SpeiTest(unittest.TestCase):
                 self.assertTrue(np.isfinite(store["spei3"].isel(time=2, latitude=0, longitude=0).values))
                 self.assertTrue(np.isnan(store["spei12"].isel(time=10, latitude=0, longitude=0).values))
                 self.assertTrue(np.isfinite(store["spei12"].isel(time=11, latitude=0, longitude=0).values))
+                # A hyper-arid cell has no index.
+                self.assertTrue(np.isnan(store["spei3"].isel(latitude=1, longitude=2).values).all())
                 # Ocean cell stays NaN.
                 self.assertTrue(np.isnan(store["spei12"].isel(time=24, latitude=2, longitude=3).values))
                 # Baseline SPEI mean should be near 0.
