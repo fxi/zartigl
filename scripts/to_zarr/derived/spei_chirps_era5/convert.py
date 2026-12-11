@@ -52,6 +52,9 @@ CONFIG_PATH = Path(__file__).resolve().parent / "config.json"
 FILL = -32768
 SCALE = 0.001
 CDF_EPS = 1e-6
+# Latitude rows computed at a time. The calibration holds the 240 baseline months of a band in
+# several float64 copies: about 7 GB per 100 rows of the 7200 column grid, so 600 rows do not fit.
+ROWS = 100
 LICENSE = (
     "Derived by UNEP/GRID-Geneva from CHIRPS v3.0 (Climate Hazards Center, UC Santa Barbara) "
     "and ERA5-Land monthly averaged data (Copernicus Climate Change Service / ECMWF). "
@@ -179,7 +182,7 @@ def common_times(chirps_ds: xr.Dataset, era5_ds: xr.Dataset, first_year: int) ->
 
 
 def calibrate(config: dict[str, Any], target: common.Target, chirps_ds: xr.Dataset, era5_ds: xr.Dataset,
-              *, rows: int = 600, force: bool = False) -> xr.Dataset:
+              *, rows: int = ROWS, force: bool = False) -> xr.Dataset:
     """Fits log-logistic (alpha, beta, gamma) per scale and calendar month on the baseline only."""
     if any(common.stored_times(target, name).size for name in common.STORE_NAMES):
         raise RuntimeError(f"{config['prefix']} already holds SPEI; a new calibration needs a new version")
@@ -281,7 +284,7 @@ def history_line(times: np.ndarray, baseline: list[int]) -> str:
 
 def build_month_dataset(config: dict[str, Any], times_to_write: np.ndarray,
                         all_common: np.ndarray, chirps_ds: xr.Dataset, era5_ds: xr.Dataset,
-                        params: xr.Dataset, *, rows: int = 600) -> xr.Dataset:
+                        params: xr.Dataset, *, rows: int = ROWS) -> xr.Dataset:
     """Computes `spei3` and `spei12` for `times_to_write` in latitude bands."""
     scales = [int(s) for s in config["scales"]]
     max_scale = max(scales)
@@ -374,7 +377,7 @@ def plan(config: dict[str, Any], target: common.Target, chirps_ds: xr.Dataset, e
 
 
 def run(config: dict[str, Any], target: common.Target, chirps_ds: xr.Dataset, era5_ds: xr.Dataset,
-        *, budget: float = float("inf"), rows: int = 600, max_years: int | None = None) -> None:
+        *, budget: float = float("inf"), rows: int = ROWS, max_years: int | None = None) -> None:
     deadline = time.monotonic() + budget
     shared = common_times(chirps_ds, era5_ds, config["firstYear"])
     if params_exists(config, target):
@@ -440,7 +443,8 @@ def main() -> None:
         command.add_argument("--era5-local", help="local directory of ERA5-Land stores (for dry runs)")
         command.add_argument("--budget", type=common.parse_budget, default="5h")
         command.add_argument("--force", action="store_true")
-        command.add_argument("--rows", type=int, default=600)
+        command.add_argument("--rows", type=int, default=ROWS,
+                             help="latitude rows computed at a time; memory grows with it")
         if name == "run":
             command.add_argument("--max-years", type=int)
     args = parser.parse_args()
