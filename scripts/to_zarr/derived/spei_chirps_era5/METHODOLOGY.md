@@ -3,7 +3,7 @@
 ## Inputs
 
 - **Precipitation (`P`):** `zarr/chc/chirps-v3/v3.0/timeChunked.zarr` (`precipitation`, `mm/month`, `0.05°`, `60° S–60° N`, 1981–present).
-- **Potential Evapotranspiration (`PET`):** `zarr/ecmwf/era5-land-monthly/v2/timeChunked.zarr` (`pev`, `mm/month`, positive upward, `0.1°`, 1980–present).
+- **Potential Evapotranspiration (`PET`):** `zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr` (`pev`, `mm/month`, positive upward, `0.1°`, 1980–present).
 
 ## Processing & Recipe
 

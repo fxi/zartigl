@@ -1,7 +1,7 @@
 {
   "product": "SPEI-3 and SPEI-12 (0.05 degree CHIRPS v3.0 precipitation minus ERA5-Land PET, 1981-2000 log-logistic baseline)",
   "chirpsPrefix": "zarr/chc/chirps-v3/v3.0",
-  "era5Prefix": "zarr/ecmwf/era5-land-monthly/v2",
+  "era5Prefix": "zarr/ecmwf/era5-land-monthly/v3",
   "firstYear": 1981,
   "baseline": [1981, 2000],
   "scales": [3, 12],

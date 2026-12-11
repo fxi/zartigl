@@ -3,7 +3,7 @@
   "dataset": "reanalysis-era5-land-monthly-means",
   "firstYear": 1980,
   "baseline": [1981, 2000],
-  "prefix": "zarr/ecmwf/era5-land-monthly/v2",
+  "prefix": "zarr/ecmwf/era5-land-monthly/v3",
   "stores": {
     "timeChunked": { "time": 1, "latitude": 451, "longitude": 900 },
     "geoChunked": { "time": 60, "latitude": 100, "longitude": 100 }

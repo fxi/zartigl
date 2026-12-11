@@ -24,9 +24,13 @@ departures from the 1981–2000 calendar-month climatology:
 
 - `tas` (degC): 2 m air temperature (`K - 273.15`)
 - `ssrd` (W m-2): surface solar radiation downwards (`J m-2 / 86400`)
-- `pev` (mm): monthly total potential evaporation (`-1000 * m * days_in_month`, positive upward)
+- `pev` (mm): monthly total potential evaporation (`-1000 * m * days_in_month`, positive upward);
+  in ERA5-Land an open-water (pan) evaporation, not a reference evapotranspiration
+- `et0` (mm): monthly total reference evapotranspiration, FAO-56 Penman-Monteith (Allen et al. 1998),
+  from the monthly mean daily maximum and minimum of the 2 m temperature (means by hour of day),
+  the 2 m dewpoint, the surface pressure, the solar radiation and the ERA5 10 m wind speed
 - `swvl1` (m3 m-3): volumetric soil water layer 1 (0–7 cm)
-- `tas_anom`, `ssrd_anom`, `pev_anom`, `swvl1_anom`: departures from 1981–2000 monthly climatology.
+- `tas_anom`, `ssrd_anom`, `pev_anom`, `et0_anom`, `swvl1_anom`: departures from 1981–2000 monthly climatology.
 
 Authentication uses `CDS_KEY` (environment or `.env`) or `~/.cdsapirc`.
 
@@ -66,13 +70,20 @@ from s3_bucket import ROOT, read_dotenv  # noqa: E402
 CONFIG_PATH = Path(__file__).resolve().parent / "config.json"
 CDS_URL = "https://cds.climate.copernicus.eu/api"
 FILL = -32768
-FIELDS = ("tas", "ssrd", "pev", "swvl1")
+FIELDS = ("tas", "ssrd", "pev", "swvl1", "et0")
 CDS_VARIABLES = [
     "2m_temperature",
     "surface_solar_radiation_downwards",
     "potential_evaporation",
     "volumetric_soil_water_layer_1",
+    "2m_dewpoint_temperature",
+    "surface_pressure",
 ]
+# The wind speed is not a field of ERA5-Land, whose wind is that of ERA5 interpolated: the monthly mean
+# of the hourly speed comes from ERA5. The speed of the mean u and v would be too low.
+WIND_DATASET = "reanalysis-era5-single-levels-monthly-means"
+# Hours (UTC) of the means by hour of day from which the mean daily maximum and minimum are taken.
+DIURNAL_HOURS = tuple(f"{hour:02d}:00" for hour in range(0, 24, 3))
 SOURCE_NAMES = {"tas": "t2m", "ssrd": "ssrd", "pev": "pev", "swvl1": "swvl1"}
 CDS_NAMES = {"ssrd": "surface_solar_radiation_downwards", "pev": "potential_evaporation"}
 # Fields accumulated over the day. Their monthly means of September 2022 to February 2024 are wrong
@@ -90,6 +101,8 @@ SCALES = {
     "pev_anom": 0.2,
     "swvl1": 0.0001,
     "swvl1_anom": 0.0001,
+    "et0": 0.05,
+    "et0_anom": 0.05,
 }
 KELVIN = 273.15
 SECONDS_PER_DAY = 86400.0
@@ -126,10 +139,11 @@ def last_available(dataset_id: str) -> date:
     return date.fromisoformat(end[:10])
 
 
-def retrieve(config: dict[str, Any], request: dict[str, Any], directory: Path, name: str) -> Path:
+def retrieve(config: dict[str, Any], request: dict[str, Any], directory: Path, name: str,
+             dataset_id: str | None = None) -> Path:
     """One CDS request as a single NetCDF file; a zip of several files is merged."""
     target = directory / f"{name}.nc"
-    cds_client().retrieve(config["dataset"], request, str(target))
+    cds_client().retrieve(dataset_id or config["dataset"], request, str(target))
     if not zipfile.is_zipfile(target):
         return target
     extract = directory / f"{name}-unzip"
@@ -200,15 +214,100 @@ def fetch_year(config: dict[str, Any], year: int, directory: Path, months: list[
     }
     path = retrieve(config, request, directory, f"era5-land-{year}")
     faulty = faulty_months(year, months)
-    if not faulty:
-        return path
-    fixed = retrieve(config, {
+    if faulty:
+        fixed = retrieve(config, {
+            **request,
+            "product_type": ["monthly_averaged_reanalysis_by_hour_of_day"],
+            "variable": [CDS_NAMES[name] for name in ACCUMULATED],
+            "month": [f"{month:02d}" for month in faulty],
+        }, directory, f"era5-land-{year}-accumulations")
+        path = replace_accumulations(path, fixed, directory / f"era5-land-{year}-corrected.nc")
+    diurnal = retrieve(config, {
         **request,
         "product_type": ["monthly_averaged_reanalysis_by_hour_of_day"],
-        "variable": [CDS_NAMES[name] for name in ACCUMULATED],
-        "month": [f"{month:02d}" for month in faulty],
-    }, directory, f"era5-land-{year}-accumulations")
-    return replace_accumulations(path, fixed, directory / f"era5-land-{year}-corrected.nc")
+        "variable": ["2m_temperature"],
+        "time": list(DIURNAL_HOURS),
+    }, directory, f"era5-land-{year}-diurnal")
+    wind = retrieve(config, {**request, "variable": ["10m_wind_speed"]}, directory, f"era5-{year}-wind",
+                    WIND_DATASET)
+    return with_evapotranspiration_inputs(path, diurnal, wind, directory / f"era5-land-{year}-inputs.nc")
+
+
+def with_evapotranspiration_inputs(path: Path, diurnal: Path, wind: Path, destination: Path) -> Path:
+    """Copy of the monthly means `path` with `t2m_max`, `t2m_min` and the ERA5 wind speed `si10` on its grid."""
+    with xr.open_dataset(path) as source, xr.open_dataset(diurnal) as hours, xr.open_dataset(wind) as speed:
+        data, hours, speed = source.load(), hours.load(), speed.load()
+    axis = time_name(data)
+    months = data[axis].values.astype("datetime64[M]")
+    hourly = hours["t2m"].transpose(time_name(hours), "latitude", "longitude")
+    hourly_months = hours[time_name(hours)].values.astype("datetime64[M]")
+    dims = data["t2m"].transpose(axis, "latitude", "longitude").dims
+    for name, reduce in (("t2m_max", np.max), ("t2m_min", np.min)):
+        values = np.stack([reduce(hourly.values[hourly_months == month], axis=0) for month in months])
+        data[name] = (dims, values.astype(np.float32))
+    si10 = speed["si10"].transpose(time_name(speed), "latitude", "longitude")
+    if not np.array_equal(speed[time_name(speed)].values.astype("datetime64[M]"), months):
+        raise RuntimeError("the ERA5 wind months differ from the ERA5-Land months")
+    # ERA5 is 0.25 degree from 0 to 359.75 E: its first meridian closes the circle for the interpolation.
+    closing = si10.isel(longitude=0).assign_coords(longitude=float(si10["longitude"][0]) + 360.0)
+    si10 = xr.concat([si10, closing], "longitude").sortby("latitude")
+    on_grid = si10.interp(latitude=data["latitude"], longitude=data["longitude"], method="linear")
+    data["si10"] = (dims, on_grid.transpose(time_name(speed), "latitude", "longitude").values.astype(np.float32))
+    data.to_netcdf(destination)
+    return destination
+
+
+# ── FAO-56 Penman-Monteith reference evapotranspiration (Allen et al. 1998, equation numbers in comments)
+
+def saturation_vapour_pressure(celsius: np.ndarray) -> np.ndarray:
+    """kPa (eq. 11)."""
+    return 0.6108 * np.exp(17.27 * celsius / (celsius + 237.3))
+
+
+def extraterrestrial_radiation(latitude: np.ndarray, day_of_year: np.ndarray) -> np.ndarray:
+    """Daily Ra in MJ m-2 day-1 as (time, latitude) (eq. 21 to 25); 0 in the polar night."""
+    phi = np.deg2rad(latitude)[None, :]
+    day = np.asarray(day_of_year, dtype=np.float64)[:, None]
+    distance = 1.0 + 0.033 * np.cos(2.0 * np.pi * day / 365.0)
+    declination = 0.409 * np.sin(2.0 * np.pi * day / 365.0 - 1.39)
+    sunset = np.arccos(np.clip(-np.tan(phi) * np.tan(declination), -1.0, 1.0))
+    radiation = 24.0 * 60.0 / np.pi * 0.0820 * distance * (
+        sunset * np.sin(phi) * np.sin(declination) + np.cos(phi) * np.cos(declination) * np.sin(sunset))
+    return np.maximum(radiation, 0.0)
+
+
+def mid_month_day(times: np.ndarray) -> np.ndarray:
+    """Day of the year of the middle of each month (eq. 24)."""
+    months = times.astype("datetime64[M]").astype(int) % 12 + 1
+    return np.floor(30.4 * months - 15.0)
+
+
+def reference_evapotranspiration(*, tmax: np.ndarray, tmin: np.ndarray, tdew: np.ndarray, wind10: np.ndarray,
+                                 solar: np.ndarray, pressure: np.ndarray, soil_heat: np.ndarray,
+                                 latitude: np.ndarray, day_of_year: np.ndarray) -> np.ndarray:
+    """FAO-56 Penman-Monteith ET0 in mm day-1 (eq. 6), from monthly means shaped (time, latitude, longitude).
+
+    Temperatures in degC, `wind10` the 10 m wind speed in m s-1, `solar` the downward solar radiation
+    and `soil_heat` the soil heat flux in MJ m-2 day-1, `pressure` in kPa.
+    """
+    mean = (tmax + tmin) / 2.0
+    slope = 4098.0 * saturation_vapour_pressure(mean) / (mean + 237.3) ** 2          # eq. 13
+    gamma = 0.000665 * pressure                                                       # eq. 8
+    saturation = (saturation_vapour_pressure(tmax) + saturation_vapour_pressure(tmin)) / 2.0   # eq. 12
+    actual = np.minimum(saturation_vapour_pressure(tdew), saturation)                 # eq. 14
+    wind2 = wind10 * 4.87 / np.log(67.8 * 10.0 - 5.42)                                # eq. 47
+    # Elevation from the pressure (eq. 7 inverted), for the clear-sky radiation (eq. 37).
+    elevation = (293.0 - 293.0 * (pressure / 101.3) ** (1.0 / 5.26)) / 0.0065
+    clear_sky = (0.75 + 2e-5 * elevation) * extraterrestrial_radiation(latitude, day_of_year)[:, :, None]
+    # Relative shortwave radiation, within the limits of ASCE-EWRI (2005); 0.7 without sun.
+    with np.errstate(invalid="ignore", divide="ignore"):
+        relative = np.where(clear_sky > 0.0, np.clip(solar / clear_sky, 0.3, 1.0), 0.7)
+    net_shortwave = (1.0 - 0.23) * solar                                              # eq. 38
+    net_longwave = (4.903e-9 * ((tmax + 273.16) ** 4 + (tmin + 273.16) ** 4) / 2.0
+                    * (0.34 - 0.14 * np.sqrt(actual)) * (1.35 * relative - 0.35))    # eq. 39
+    net = net_shortwave - net_longwave                                                # eq. 40
+    numerator = 0.408 * slope * (net - soil_heat) + gamma * 900.0 / (mean + 273.0) * wind2 * (saturation - actual)
+    return np.maximum(numerator / (slope + gamma * (1.0 + 0.34 * wind2)), 0.0)
 
 
 def days_in_month_array(times: np.ndarray) -> np.ndarray:
@@ -221,8 +320,12 @@ def days_in_month_array(times: np.ndarray) -> np.ndarray:
     return np.array(days, dtype=np.float32)
 
 
-def read_year(path: Path) -> xr.Dataset:
-    """Reads an ERA5-Land NetCDF file into converted (time, latitude, longitude) fields."""
+def read_year(path: Path, previous_tas: np.ndarray | None = None) -> xr.Dataset:
+    """Reads an ERA5-Land NetCDF file into converted (time, latitude, longitude) fields.
+
+    `previous_tas` is the 2 m temperature of the month before the first one, for the soil heat flux
+    of that month (FAO-56 eq. 44); without it that flux is 0.
+    """
     with xr.open_dataset(path) as source:
         ds = source.load()
     time_coord = "valid_time" if "valid_time" in ds.dims or "valid_time" in ds.coords else "time"
@@ -252,12 +355,24 @@ def read_year(path: Path) -> xr.Dataset:
     pev = ds[SOURCE_NAMES["pev"]].transpose("time", "latitude", "longitude").values.astype(np.float32)
     swvl1 = ds[SOURCE_NAMES["swvl1"]].transpose("time", "latitude", "longitude").values.astype(np.float32)
 
+    def field(name: str) -> np.ndarray:
+        return ds[name].transpose("time", "latitude", "longitude").values.astype(np.float64)
+
+    tas = (t2m - KELVIN).astype(np.float64)
+    before = np.concatenate([tas[:1] if previous_tas is None else previous_tas[None].astype(np.float64), tas[:-1]])
+    daily = reference_evapotranspiration(
+        tmax=field("t2m_max") - KELVIN, tmin=field("t2m_min") - KELVIN, tdew=field("d2m") - KELVIN,
+        wind10=field("si10"), solar=ssrd.astype(np.float64) / 1e6, pressure=field("sp") / 1000.0,
+        soil_heat=0.14 * (tas - before),                                              # eq. 44
+        latitude=ds["latitude"].values, day_of_year=mid_month_day(ds["time"].values))
+
     return xr.Dataset(
         {
             "tas": (contract.DIMS, (t2m - KELVIN).astype(np.float32)),
             "ssrd": (contract.DIMS, (ssrd / SECONDS_PER_DAY).astype(np.float32)),
             "pev": (contract.DIMS, (-1000.0 * pev * n_days).astype(np.float32)),
             "swvl1": (contract.DIMS, swvl1.astype(np.float32)),
+            "et0": (contract.DIMS, (daily * n_days).astype(np.float32)),
         },
         coords={
             "time": ds["time"].values,
@@ -334,15 +449,17 @@ def write_climatology(config: dict[str, Any], target: common.Target, *, fetch: F
         raise RuntimeError(f"{climatology_name(config)}.zarr exists; pass --force to recompute it")
 
     def years() -> Iterator[xr.Dataset]:
+        previous = None
         for year in range(first, last + 1):
             workdir = Path(tempfile.mkdtemp(prefix=f"era5-{year}-"))
             try:
                 path = (fetch or fetch_year)(config, year, workdir, list(range(1, 13)))
                 if path is None:
                     raise RuntimeError(f"ERA5-Land {year} is missing")
-                data = read_year(path)
+                data = read_year(path, previous)
             finally:
                 shutil.rmtree(workdir, ignore_errors=True)
+            previous = data["tas"].values[-1]
             print(f"{year}: read", flush=True)
             yield data
 
@@ -393,9 +510,13 @@ def dataset(data: xr.Dataset, normals: xr.Dataset) -> xr.Dataset:
         "ssrd": ("Surface solar radiation downwards (ERA5-Land monthly mean flux)", "W m-2",
                  "Daily-mean accumulation in J m-2 divided by 86400 s"),
         "pev": ("Monthly total potential evaporation (ERA5-Land)", "mm",
-                "Positive upward (-1000 * m/day * days_in_month); comparable to monthly precipitation for P - PET"),
+                "Positive upward (-1000 * m/day * days_in_month). An open-water (pan) evaporation in ERA5-Land, "
+                "far above a reference evapotranspiration: use et0 for a water balance"),
         "swvl1": ("Volumetric soil water layer 1, 0-7 cm (ERA5-Land monthly mean)", "m3 m-3",
                   "Top-layer soil moisture, not a water-table depth"),
+        "et0": ("Monthly total reference evapotranspiration (FAO-56 Penman-Monteith, ERA5-Land)", "mm",
+                "Grass reference (Allen et al. 1998) from monthly means: mean daily maximum and minimum "
+                "2 m temperature, dewpoint, pressure, solar radiation, ERA5 10 m wind speed"),
     }
     variables: dict[str, Any] = {}
     for name in FIELDS:
@@ -513,6 +634,15 @@ def plan(config: dict[str, Any], target: common.Target, end_date: date | None = 
     return f"{config['prefix']}: {have}; {normals}; CDS until {end.isoformat()[:7]}; run reads {span}"
 
 
+def month_before(target: common.Target, year: int, month: int) -> np.ndarray | None:
+    """The stored 2 m temperature of the month before `year`-`month`, None when it is not stored."""
+    wanted = np.datetime64(f"{year:04d}-{month:02d}", "M") - np.timedelta64(1, "M")
+    if wanted not in common.stored_times(target, "timeChunked").astype("datetime64[M]"):
+        return None
+    store = common.open_store(target, "timeChunked")
+    return store["tas"].sel(time=wanted.astype("datetime64[ns]")).values.astype(np.float32)
+
+
 def run(config: dict[str, Any], target: common.Target, *, end_date: date | None = None,
         fetch: Fetcher = fetch_year, budget: float = float("inf"), max_years: int | None = None) -> None:
     end = end_date or last_available(config["dataset"])
@@ -536,7 +666,7 @@ def run(config: dict[str, Any], target: common.Target, *, end_date: date | None 
             if path is None:
                 print(f"{year}: no data returned", flush=True)
                 break
-            written = write_months(config, target, read_year(path), normals)
+            written = write_months(config, target, read_year(path, month_before(target, year, months[0])), normals)
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
         print(f"{year}: " + ("; ".join(written) or "no new month"), flush=True)

@@ -17,7 +17,7 @@
 """SPEI-3 and SPEI-12 from CHIRPS v3.0 precipitation and ERA5-Land PET → Zarr on the zartigl bucket.
 
 Reads `precipitation` (0.05°, mm/month) from `zarr/chc/chirps-v3/v3.0/timeChunked.zarr` and
-`pev` (0.1°, mm/month, positive upward) from `zarr/ecmwf/era5-land-monthly/v2/timeChunked.zarr`,
+`pev` (0.1°, mm/month, positive upward) from `zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr`,
 bilinearly interpolates `pev` onto the 0.05° CHIRPS grid, and computes `spei3` and `spei12`
 using a 3-parameter log-logistic distribution fitted per calendar month on the 1981–2000
 baseline via Probability-Weighted Moments (Vicente-Serrano et al. 2010).

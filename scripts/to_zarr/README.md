@@ -351,7 +351,7 @@ Monthly global 0.1° land reanalysis from C3S CDS
 `CDS_KEY` (env / `.env`) or `~/.cdsapirc`, with `1981–2000` anomalies.
 Variables: `tas` (°C), `ssrd` (W m⁻²), `pev` (mm/month, positive upward),
 `swvl1` (m³ m⁻³), plus `*_anom`. Publishes to
-`zarr/ecmwf/era5-land-monthly/v2/{timeChunked,geoChunked}.zarr`.
+`zarr/ecmwf/era5-land-monthly/v3/{timeChunked,geoChunked}.zarr`.
 
 ## Derived SPEI-3 & SPEI-12 (`derived/spei_chirps_era5`)
 

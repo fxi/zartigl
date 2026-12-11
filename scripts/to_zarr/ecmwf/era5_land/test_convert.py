@@ -49,6 +49,12 @@ def write_year(directory: Path, year: int, months: list[int], temp_shift: float 
             "ssrd": (("valid_time", "latitude", "longitude"), ssrd),
             "pev": (("valid_time", "latitude", "longitude"), pev),
             "swvl1": (("valid_time", "latitude", "longitude"), swvl1),
+            # Inputs of the reference evapotranspiration: dewpoint 20 degC, 101.3 kPa, 20–30 degC, 2 m s-1 at 10 m.
+            "d2m": (("valid_time", "latitude", "longitude"), np.where(np.isnan(t2m), np.nan, 293.15).astype(np.float32)),
+            "sp": (("valid_time", "latitude", "longitude"), np.where(np.isnan(t2m), np.nan, 101300.0).astype(np.float32)),
+            "t2m_max": (("valid_time", "latitude", "longitude"), t2m + 5.0),
+            "t2m_min": (("valid_time", "latitude", "longitude"), t2m - 5.0),
+            "si10": (("valid_time", "latitude", "longitude"), np.where(np.isnan(t2m), np.nan, 2.0).astype(np.float32)),
         },
         coords={"valid_time": times, "latitude": LAT, "longitude": LON},
     )
@@ -64,19 +70,37 @@ class Era5LandTest(unittest.TestCase):
         self.assertEqual(convert.faulty_months(2021, list(range(1, 13))), [])
         requests = []
 
-        def retrieve(_config, request, directory, name):
-            requests.append(request)
+        def retrieve(_config, request, directory, name, dataset_id=None):
+            requests.append({**request, "dataset": dataset_id})
             months = [int(month) for month in request["month"]]
+            times = np.array([np.datetime64(f"2022-{m:02d}-01", "ns") for m in months])
+            shape = (LAT.size, LON.size)
+            if name.endswith("-diurnal"):
+                # 20 degC at night, 30 degC in the afternoon, for each month.
+                stamps = np.array([t + np.timedelta64(int(h[:2]), "h") for t in times for h in request["time"]])
+                cycle = np.tile(np.linspace(293.15, 303.15, len(request["time"])), len(months))
+                values = np.broadcast_to(cycle[:, None, None], (stamps.size, *shape)).astype(np.float32)
+                path = directory / f"{name}.nc"
+                xr.Dataset({"t2m": (("valid_time", "latitude", "longitude"), values)},
+                           coords={"valid_time": stamps, "latitude": LAT, "longitude": LON}).to_netcdf(path)
+                return path
+            if name.endswith("-wind"):
+                lat, lon = np.arange(90.0, -90.25, -45.0), np.arange(0.0, 360.0, 90.0)
+                path = directory / f"{name}.nc"
+                xr.Dataset({"si10": (("valid_time", "latitude", "longitude"),
+                                     np.full((times.size, lat.size, lon.size), 3.0, np.float32))},
+                           coords={"valid_time": times, "latitude": lat, "longitude": lon}).to_netcdf(path)
+                return path
             path = write_year(directory, 2022, months)
+            with xr.open_dataset(path) as source:
+                data = source.load().drop_vars(["t2m_max", "t2m_min", "si10"])
             if "accumulations" not in name:
                 # The faulty monthly means hold about half of the daily totals from September.
-                with xr.open_dataset(path) as source:
-                    data = source.load()
                 late = data["valid_time"].dt.month.values >= 9
                 for name_ in ("ssrd", "pev"):
                     data[name_].values[late] *= 0.56
-                path = directory / "faulty.nc"
-                data.to_netcdf(path)
+            path = directory / f"{name}-source.nc"
+            data.to_netcdf(path)
             return path
 
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(convert, "retrieve", retrieve):
@@ -88,6 +112,28 @@ class Era5LandTest(unittest.TestCase):
         np.testing.assert_allclose(year["ssrd"].values[:, 1, 1], 200.0, rtol=1e-5)
         np.testing.assert_allclose(year["pev"].values[8:, 1, 1] / [30, 31, 30, 31], 5.0, rtol=1e-5)
         self.assertEqual(year.sizes["time"], 12)
+        self.assertEqual(requests[2]["time"], list(convert.DIURNAL_HOURS))
+        self.assertEqual(requests[3]["dataset"], convert.WIND_DATASET)
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(convert, "retrieve", retrieve):
+            with xr.open_dataset(convert.fetch_year(CONFIG, 2022, Path(directory), [1, 2])) as inputs:
+                np.testing.assert_allclose(inputs["t2m_max"].values, 303.15, rtol=1e-6)
+                np.testing.assert_allclose(inputs["t2m_min"].values, 293.15, rtol=1e-6)
+                np.testing.assert_allclose(inputs["si10"].values, 3.0, rtol=1e-6)   # also at 359.9 E
+
+    def test_reference_evapotranspiration_matches_fao56_example_17(self) -> None:
+        # Allen et al. (1998), example 17: Bangkok, April, monthly means. ET0 = 5.72 mm day-1.
+        def cell(value: float) -> np.ndarray:
+            return np.full((1, 1, 1), value)
+
+        dewpoint = 237.3 * np.log(2.85 / 0.6108) / (17.27 - np.log(2.85 / 0.6108))   # ea = 2.85 kPa
+        et0 = convert.reference_evapotranspiration(
+            tmax=cell(34.8), tmin=cell(25.6), tdew=cell(dewpoint), wind10=cell(2.0 / 0.748),
+            solar=cell(22.65), pressure=cell(101.3), soil_heat=cell(0.14),
+            latitude=np.array([13.73]), day_of_year=np.array([105.0]))
+        self.assertAlmostEqual(float(et0[0, 0, 0]), 5.72, delta=0.05)
+        np.testing.assert_allclose(convert.extraterrestrial_radiation(np.array([13.73]), np.array([105.0])),
+                                   38.06, atol=0.05)
+        self.assertEqual(convert.mid_month_day(np.array(["2022-04-01"], "datetime64[ns]")).tolist(), [106.0])
 
     def test_unit_sign_conversions_and_contract(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -114,6 +160,9 @@ class Era5LandTest(unittest.TestCase):
                 np.testing.assert_allclose(jan84["ssrd"].values, 200.0, atol=0.1)
                 np.testing.assert_allclose(jan84["pev"].values, 155.0, atol=0.3)
                 np.testing.assert_allclose(jan84["swvl1"].values, 0.35, atol=0.001)
+                # Reference evapotranspiration of a warm, sunny month: a few mm per day, far below pev.
+                self.assertTrue(90.0 < float(jan84["et0"].values) < 155.0)
+                self.assertEqual(store["et0"].attrs["units"], "mm")
                 # February 1984 (leap year, 29 days): pev = 5 * 29 = 145 mm
                 feb84 = store.sel(time="1984-02-01", latitude=0.0, longitude=18.0)
                 np.testing.assert_allclose(feb84["pev"].values, 145.0, atol=0.3)
