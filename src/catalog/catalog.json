@@ -8182,6 +8182,185 @@
         },
         "querySourceId": "32f744fa-9dd3-4bc1-9b13-df929590bb75"
       }
+    },
+    {
+      "id": "79bbeeb0-7dd5-4408-aae5-7b7c7a907b85",
+      "aliases": [
+        "precipitation-monthly",
+        "chirps-precipitation"
+      ],
+      "title": {
+        "en": "Monthly Precipitation (CHIRPS)"
+      },
+      "description": {
+        "en": "Total precipitation of each month in millimetres, from CHIRPS v3.0 (Climate Hazards Center, UC Santa Barbara): satellite estimates blended with rain gauges, 0.05° (about 5 km), land between 60° S and 60° N, from 1981."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/79bbeeb0-7dd5-4408-aae5-7b7c7a907b85/v1/index.html",
+      "category": "land",
+      "tags": [
+        "precipitation",
+        "rainfall",
+        "climate",
+        "water"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "e30a22d8-3c2d-426b-9c85-322fd0b73a09",
+          "type": "zarr",
+          "title": {
+            "en": "CHIRPS v3.0 Zarr"
+          },
+          "provenance": {
+            "provider": "chc",
+            "identifiers": {
+              "product": "CHIRPS v3.0",
+              "dataset": "monthly global 0.05° (precipitation, 1981–2000 anomaly)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/chc/chirps-v3/v3.0/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/chc/chirps-v3/v3.0/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "precipitation"
+          }
+        },
+        {
+          "id": "416d9bf9-6bde-4719-8b2f-dd2963bf7326",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "chc",
+            "identifiers": {
+              "product": "CHIRPS v3.0",
+              "dataset": "monthly global 0.05° (precipitation, 1981–2000 anomaly)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/79bbeeb0-7dd5-4408-aae5-7b7c7a907b85/416d9bf9-6bde-4719-8b2f-dd2963bf7326/index.json",
+          "bounds": [
+            -179.975,
+            -59.975,
+            179.975,
+            59.975
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "e30a22d8-3c2d-426b-9c85-322fd0b73a09",
+        "palette": "deep",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            0,
+            400
+          ]
+        },
+        "querySourceId": "e30a22d8-3c2d-426b-9c85-322fd0b73a09"
+      }
+    },
+    {
+      "id": "24ce3917-f156-49ba-967a-7d472e21961e",
+      "aliases": [
+        "precipitation-anomaly-monthly",
+        "chirps-precipitation-anomaly"
+      ],
+      "title": {
+        "en": "Monthly Precipitation Anomaly (CHIRPS)"
+      },
+      "description": {
+        "en": "Departure of each month's precipitation from the 1981–2000 mean of the same calendar month, in millimetres, from CHIRPS v3.0 (Climate Hazards Center, UC Santa Barbara), 0.05° (about 5 km), land between 60° S and 60° N. Red is drier than usual, blue wetter. Departures computed by UNEP/GRID-Geneva."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/24ce3917-f156-49ba-967a-7d472e21961e/v1/index.html",
+      "category": "land",
+      "tags": [
+        "precipitation",
+        "rainfall",
+        "anomaly",
+        "drought",
+        "climate"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "db279822-32a4-46f5-97d8-5f1842cc0426",
+          "type": "zarr",
+          "title": {
+            "en": "CHIRPS v3.0 Zarr"
+          },
+          "provenance": {
+            "provider": "chc",
+            "identifiers": {
+              "product": "CHIRPS v3.0",
+              "dataset": "monthly global 0.05° (precipitation, 1981–2000 anomaly)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/chc/chirps-v3/v3.0/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/chc/chirps-v3/v3.0/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "precipitation_anom"
+          }
+        },
+        {
+          "id": "fe554541-c0ec-41cc-be1b-9fef22a95ea3",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "chc",
+            "identifiers": {
+              "product": "CHIRPS v3.0",
+              "dataset": "monthly global 0.05° (precipitation, 1981–2000 anomaly)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/24ce3917-f156-49ba-967a-7d472e21961e/fe554541-c0ec-41cc-be1b-9fef22a95ea3/index.json",
+          "bounds": [
+            -179.975,
+            -59.975,
+            179.975,
+            59.975
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "db279822-32a4-46f5-97d8-5f1842cc0426",
+        "palette": "rdylbu",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            -150,
+            150
+          ]
+        },
+        "querySourceId": "db279822-32a4-46f5-97d8-5f1842cc0426"
+      }
     }
   ]
 }

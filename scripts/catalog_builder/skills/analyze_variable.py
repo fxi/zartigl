@@ -20,9 +20,14 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from pathlib import Path
+import sys
 
 import numpy as np
 import xarray as xr
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from arco_zarr import open_arco_zarr  # noqa: E402
 
 
 PERCENTILES = (1, 2, 5, 50, 95, 98, 99)
@@ -30,7 +35,8 @@ HISTOGRAM_BINS = 65_536
 
 
 def selected_data(args: argparse.Namespace) -> xr.DataArray:
-    dataset = xr.open_zarr(args.zarr_url, consolidated=True, chunks=None, zarr_format=2)
+    # Stores that omit all-fill chunks answer 403 or 404 for them: read as missing.
+    dataset = open_arco_zarr(args.zarr_url)
     if args.variable not in dataset:
         raise ValueError(f"Variable not found: {args.variable}")
     data = dataset[args.variable]

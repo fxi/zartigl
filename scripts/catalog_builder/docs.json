@@ -27,6 +27,16 @@
       "catalogEntryId": "f52db2ce-2c60-4e25-9492-a33a5603d8d9",
       "file": "scripts/to_zarr/derived/spei_chirps_era5/METHODOLOGY.md",
       "version": 2
+    },
+    {
+      "catalogEntryId": "79bbeeb0-7dd5-4408-aae5-7b7c7a907b85",
+      "file": "scripts/to_zarr/chc/chirps_v3/METHODOLOGY.md",
+      "version": 1
+    },
+    {
+      "catalogEntryId": "24ce3917-f156-49ba-967a-7d472e21961e",
+      "file": "scripts/to_zarr/chc/chirps_v3/METHODOLOGY.md",
+      "version": 1
     }
   ]
 }

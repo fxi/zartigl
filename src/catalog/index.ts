@@ -88,6 +88,7 @@ export const PROVIDER_LABELS: Record<string, string> = {
   "usgs-landsat": "USGS Landsat",
   eawag: "Eawag (Alplakes)",
   "unep-grid-geneva": "UNEP/GRID-Geneva",
+  chc: "Climate Hazards Center, UC Santa Barbara",
 };
 
 /** A provider's display name; an unknown slug is returned as is. */
