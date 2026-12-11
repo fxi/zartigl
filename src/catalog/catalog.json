@@ -7051,13 +7051,14 @@
       "id": "88b29912-c10d-4acc-b6b9-0205d3d7833c",
       "aliases": [
         "forest-deforested",
-        "congo-deforestation"
+        "congo-deforestation",
+        "africa-deforestation"
       ],
       "title": {
-        "en": "Tropical Moist Forest Deforested since 1990, Congo Basin"
+        "en": "Tropical Moist Forest Deforested since 1990, Africa"
       },
       "description": {
-        "en": "Share of each 0.005° cell (about 550 m) of tropical moist forest first deforested between 1990 and the year shown, from the EC JRC Tropical Moist Forests maps (v1.2025, Landsat, 30 m). Cumulative: a cell keeps its share once cleared. Box 8–32° E, 6° S–6° N."
+        "en": "Share of each 0.005° cell (about 550 m) of tropical moist forest first deforested between 1990 and the year shown, from the EC JRC Tropical Moist Forests maps (v1.2025, Landsat, 30 m). Cumulative: a cell keeps its share once cleared. Box 20° W–52° E, 27° S–18° N."
       },
       "category": "land",
       "tags": [
@@ -7065,6 +7066,7 @@
         "deforestation",
         "tropical-forest",
         "land-use",
+        "africa",
         "congo"
       ],
       "kind": "scalar",
@@ -7079,7 +7081,7 @@
             "provider": "jrc-tmf",
             "identifiers": {
               "product": "TMF v1.2025",
-              "dataset": "DegradationYear, DeforestationYear (Congo Basin, 0.005°)"
+              "dataset": "DegradationYear, DeforestationYear (Africa, 0.005°)"
             }
           },
           "temporal": {
@@ -7089,8 +7091,8 @@
             "end": "2025-12-31T00:00:00Z"
           },
           "endpoints": {
-            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/jrc/tmf-congo/v1.2025/timeChunked.zarr",
-            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/jrc/tmf-congo/v1.2025/geoChunked.zarr"
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/jrc/tmf-africa/v1.2025/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/jrc/tmf-africa/v1.2025/geoChunked.zarr"
           },
           "variables": {
             "kind": "scalar",
@@ -7107,7 +7109,7 @@
             "provider": "jrc-tmf",
             "identifiers": {
               "product": "TMF v1.2025",
-              "dataset": "DegradationYear, DeforestationYear (Congo Basin, 0.005°)"
+              "dataset": "DegradationYear, DeforestationYear (Africa, 0.005°)"
             }
           },
           "temporal": {
@@ -7118,10 +7120,10 @@
           },
           "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/88b29912-c10d-4acc-b6b9-0205d3d7833c/3d66ceef-9f6e-4773-be12-7039a8ac3ac7/index.json",
           "bounds": [
-            8.0025,
-            -5.9975,
-            31.997500000000002,
-            5.9975000000000005
+            -19.9975,
+            -26.9975,
+            51.9975,
+            17.9975
           ]
         }
       ],
@@ -7146,13 +7148,14 @@
       "id": "1e3abb00-7174-48fa-bcd6-344aad3f5551",
       "aliases": [
         "forest-degraded",
-        "congo-degradation"
+        "congo-degradation",
+        "africa-degradation"
       ],
       "title": {
-        "en": "Tropical Moist Forest Degraded since 1990, Congo Basin"
+        "en": "Tropical Moist Forest Degraded since 1990, Africa"
       },
       "description": {
-        "en": "Share of each 0.005° cell (about 550 m) of tropical moist forest first degraded (logging, fire, other disturbance that leaves forest cover) between 1990 and the year shown, from the EC JRC Tropical Moist Forests maps (v1.2025, Landsat, 30 m). Cumulative. Box 8–32° E, 6° S–6° N."
+        "en": "Share of each 0.005° cell (about 550 m) of tropical moist forest first degraded (logging, fire, other disturbance that leaves forest cover) between 1990 and the year shown, from the EC JRC Tropical Moist Forests maps (v1.2025, Landsat, 30 m). Cumulative. Box 20° W–52° E, 27° S–18° N."
       },
       "category": "land",
       "tags": [
@@ -7160,6 +7163,7 @@
         "degradation",
         "tropical-forest",
         "land-use",
+        "africa",
         "congo"
       ],
       "kind": "scalar",
@@ -7174,7 +7178,7 @@
             "provider": "jrc-tmf",
             "identifiers": {
               "product": "TMF v1.2025",
-              "dataset": "DegradationYear, DeforestationYear (Congo Basin, 0.005°)"
+              "dataset": "DegradationYear, DeforestationYear (Africa, 0.005°)"
             }
           },
           "temporal": {
@@ -7184,8 +7188,8 @@
             "end": "2025-12-31T00:00:00Z"
           },
           "endpoints": {
-            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/jrc/tmf-congo/v1.2025/timeChunked.zarr",
-            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/jrc/tmf-congo/v1.2025/geoChunked.zarr"
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/jrc/tmf-africa/v1.2025/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/jrc/tmf-africa/v1.2025/geoChunked.zarr"
           },
           "variables": {
             "kind": "scalar",
@@ -7202,7 +7206,7 @@
             "provider": "jrc-tmf",
             "identifiers": {
               "product": "TMF v1.2025",
-              "dataset": "DegradationYear, DeforestationYear (Congo Basin, 0.005°)"
+              "dataset": "DegradationYear, DeforestationYear (Africa, 0.005°)"
             }
           },
           "temporal": {
@@ -7213,10 +7217,10 @@
           },
           "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/1e3abb00-7174-48fa-bcd6-344aad3f5551/ec30ecc0-ffdd-4c38-87c6-e4811f4cfdcc/index.json",
           "bounds": [
-            8.0025,
-            -5.9975,
-            31.997500000000002,
-            5.9975000000000005
+            -19.9975,
+            -26.9975,
+            51.9975,
+            17.9975
           ]
         }
       ],
@@ -8045,6 +8049,138 @@
           "vibrance": 0.39
         },
         "querySourceId": "fc000129-212d-4b25-b50d-cd5ed110f135"
+      }
+    },
+    {
+      "id": "9ef34fb4-a995-433f-a3a2-484b02ed68d9",
+      "aliases": [
+        "drought-index-3-month",
+        "spei-3"
+      ],
+      "title": {
+        "en": "Drought Index SPEI-3 (CHIRPS, ERA5-Land)"
+      },
+      "description": {
+        "en": "Standardized Precipitation-Evapotranspiration Index: how unusual the water balance (CHIRPS v3.0 precipitation minus ERA5-Land potential evapotranspiration) is for the calendar month, against 1981–2000, in standard deviations. Below −1 is drier than usual, below −2 extremely dry; above 1 wetter. 0.05° (about 5 km), land between 60° S and 60° N, monthly from 1981. Computed by UNEP/GRID-Geneva; a climatic drought index, not a measure of soil or ground water. Summed over 3 months: seasonal drought, as felt by crops and pastures."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/9ef34fb4-a995-433f-a3a2-484b02ed68d9/v1/index.html",
+      "category": "land",
+      "tags": [
+        "drought",
+        "spei",
+        "precipitation",
+        "evapotranspiration",
+        "water-balance",
+        "anomaly"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "a4105f93-d4e2-4c51-a53f-a1af30beb995",
+          "type": "zarr",
+          "title": {
+            "en": "SPEI Zarr (CHIRPS v3.0, ERA5-Land)"
+          },
+          "provenance": {
+            "provider": "unep-grid-geneva",
+            "identifiers": {
+              "product": "SPEI, CHIRPS v3.0 minus ERA5-Land PET",
+              "dataset": "spei3, spei12 (0.05°, 1981–2000 baseline)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/derived/spei-chirps-era5/v1/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/derived/spei-chirps-era5/v1/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "spei3"
+          }
+        }
+      ],
+      "defaults": {
+        "sourceId": "a4105f93-d4e2-4c51-a53f-a1af30beb995",
+        "palette": "rdylbu",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            -2.5,
+            2.5
+          ]
+        },
+        "querySourceId": "a4105f93-d4e2-4c51-a53f-a1af30beb995"
+      }
+    },
+    {
+      "id": "f52db2ce-2c60-4e25-9492-a33a5603d8d9",
+      "aliases": [
+        "drought-index-12-month",
+        "spei-12"
+      ],
+      "title": {
+        "en": "Drought Index SPEI-12 (CHIRPS, ERA5-Land)"
+      },
+      "description": {
+        "en": "Standardized Precipitation-Evapotranspiration Index: how unusual the water balance (CHIRPS v3.0 precipitation minus ERA5-Land potential evapotranspiration) is for the calendar month, against 1981–2000, in standard deviations. Below −1 is drier than usual, below −2 extremely dry; above 1 wetter. 0.05° (about 5 km), land between 60° S and 60° N, monthly from 1981. Computed by UNEP/GRID-Geneva; a climatic drought index, not a measure of soil or ground water. Summed over 12 months: long drought, as felt by rivers, reservoirs and ground water."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/f52db2ce-2c60-4e25-9492-a33a5603d8d9/v1/index.html",
+      "category": "land",
+      "tags": [
+        "drought",
+        "spei",
+        "precipitation",
+        "evapotranspiration",
+        "water-balance",
+        "anomaly"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "32f744fa-9dd3-4bc1-9b13-df929590bb75",
+          "type": "zarr",
+          "title": {
+            "en": "SPEI Zarr (CHIRPS v3.0, ERA5-Land)"
+          },
+          "provenance": {
+            "provider": "unep-grid-geneva",
+            "identifiers": {
+              "product": "SPEI, CHIRPS v3.0 minus ERA5-Land PET",
+              "dataset": "spei3, spei12 (0.05°, 1981–2000 baseline)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/derived/spei-chirps-era5/v1/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/derived/spei-chirps-era5/v1/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "spei12"
+          }
+        }
+      ],
+      "defaults": {
+        "sourceId": "32f744fa-9dd3-4bc1-9b13-df929590bb75",
+        "palette": "rdylbu",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            -2.5,
+            2.5
+          ]
+        },
+        "querySourceId": "32f744fa-9dd3-4bc1-9b13-df929590bb75"
       }
     }
   ]

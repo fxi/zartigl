@@ -87,6 +87,7 @@ export const PROVIDER_LABELS: Record<string, string> = {
   "jrc-tmf": "EC JRC Tropical Moist Forests",
   "usgs-landsat": "USGS Landsat",
   eawag: "Eawag (Alplakes)",
+  "unep-grid-geneva": "UNEP/GRID-Geneva",
 };
 
 /** A provider's display name; an unknown slug is returned as is. */

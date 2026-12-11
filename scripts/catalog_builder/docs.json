@@ -17,6 +17,16 @@
       "catalogEntryId": "0bbf350c-d81d-4933-9b00-634a5c424e7a",
       "file": "scripts/to_zarr/eawag/alplakes_geneva/METHODOLOGY.md",
       "version": 1
+    },
+    {
+      "catalogEntryId": "9ef34fb4-a995-433f-a3a2-484b02ed68d9",
+      "file": "scripts/to_zarr/derived/spei_chirps_era5/METHODOLOGY.md",
+      "version": 1
+    },
+    {
+      "catalogEntryId": "f52db2ce-2c60-4e25-9492-a33a5603d8d9",
+      "file": "scripts/to_zarr/derived/spei_chirps_era5/METHODOLOGY.md",
+      "version": 1
     }
   ]
 }
