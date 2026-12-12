@@ -100,8 +100,7 @@ jobs:
   # Products computed from other products of the bucket, after those have their new days.
   derived:
     needs: [test, convert]
-    # Off while SPEI is rebuilt on a reference evapotranspiration (see its METHODOLOGY.md, withdrawn v1).
-    if: ${{ false && !cancelled() && needs.test.result == 'success' }}
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
     runs-on: [self-hosted, bigproc]
     # Hang guard; the budget bounds normal runs and the next run resumes after the last stored day.
     timeout-minutes: 1440
