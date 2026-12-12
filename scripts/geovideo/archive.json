@@ -2006,7 +2006,7 @@
       "title": "Drought Index SPEI-12 (CHIRPS, ERA5-Land)",
       "windows": [
         {
-          "full": true
+          "start": "1982-01-01T00:00:00Z"
         }
       ],
       "chunk": "P1Y",
