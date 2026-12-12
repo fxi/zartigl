@@ -77,6 +77,16 @@
       "catalogEntryId": "65118869-0876-40d2-80fe-b3992acd30cb",
       "file": "scripts/to_zarr/ecmwf/era5_land/METHODOLOGY.md",
       "version": 1
+    },
+    {
+      "catalogEntryId": "9ef34fb4-a995-433f-a3a2-484b02ed68d9",
+      "file": "scripts/to_zarr/derived/spei_chirps_era5/METHODOLOGY.md",
+      "version": 3
+    },
+    {
+      "catalogEntryId": "f52db2ce-2c60-4e25-9492-a33a5603d8d9",
+      "file": "scripts/to_zarr/derived/spei_chirps_era5/METHODOLOGY.md",
+      "version": 3
     }
   ]
 }

@@ -1983,6 +1983,38 @@
         "maxBitrate": "48M",
         "tune": "psnr"
       }
+    },
+    {
+      "sourceId": "b9cbf6a1-4c2e-42b5-8cb7-cfe3ee6ea68a",
+      "catalogEntryId": "9ef34fb4-a995-433f-a3a2-484b02ed68d9",
+      "title": "Drought Index SPEI-3 (CHIRPS, ERA5-Land)",
+      "windows": [
+        {
+          "full": true
+        }
+      ],
+      "chunk": "P1Y",
+      "output": {
+        "crf": 8,
+        "maxBitrate": "48M",
+        "tune": "psnr"
+      }
+    },
+    {
+      "sourceId": "c5250545-d5c4-4203-a868-df537a7457bd",
+      "catalogEntryId": "f52db2ce-2c60-4e25-9492-a33a5603d8d9",
+      "title": "Drought Index SPEI-12 (CHIRPS, ERA5-Land)",
+      "windows": [
+        {
+          "full": true
+        }
+      ],
+      "chunk": "P1Y",
+      "output": {
+        "crf": 8,
+        "maxBitrate": "48M",
+        "tune": "psnr"
+      }
     }
   ]
 }

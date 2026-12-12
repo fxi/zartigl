@@ -30,6 +30,7 @@ Reading: 0 is the 1981–2000 median of the calendar month; −1, −1.5 and −
 
 - **Twenty calibration values per calendar month.** Tail estimates beyond about ±2 are uncertain, and a month outside the range sampled in 1981–2000 can fall beyond the bound of the fitted distribution and take ±4.75. Thirty years or more are usual; 1981–2000 is kept so that the index reads as a departure from the same period as the CHIRPS and ERA5-Land anomalies.
 - **A fixed, early baseline.** Where evapotranspiration rises with temperature, the index drifts negative after 2000 by construction: this is the signal, not a bias, but values are not centred on recent decades.
+- **Central Africa after 2020.** The ERA5-Land reference evapotranspiration of the Congo Basin (4° S–4° N, 16–27° E) rises from 1290 mm in 1980 to 1550 mm in 2025 (+20 %), for 1700–1950 mm of rain: the annual balance falls from about 470 mm to 150 mm. SPEI-12 there has a median of −1.2 in 2018 and −3.7 in 2025, with 39 % of the cells at the lower limit (4 % in 2005, 2 % in 2018). The reanalysis assimilates few observations over this region and part of its drying trend may not be real: read the index there as a ranking against 1981–2000, not as a measured intensity.
 - **Monthly inputs for ET0.** The diurnal range of temperature is that of the mean day of the month, and the wind is the ERA5 monthly mean speed (0.25°).
 - A meteorological drought index: not soil moisture, river flow or a water table.
 
@@ -41,6 +42,8 @@ Reading: 0 is the 1981–2000 median of the calendar month; −1, −1.5 and −
 - **It drifts.** Same box: 5031 mm in 1983, 5963 in 2013, 7132 in 2025 (+42 %), while precipitation stays between 1690 and 1965 mm. With `ET0` about three times `P`, `D` is governed by that drift.
 - **Effect on the index.** Share of the cells of SPEI-12 at the lower limit (−4.75), January and July, one cell in four each way: Congo Basin (5° S–5° N, 15–28° E) 0 % in 1990, 35 % in 2005, 68 % in 2025 (median −4.75); Sahara (18–28° N, 0–25° E) 21 % in 1990, 79 % in 2005; Europe (43–52° N, 0–20° E) 0–1 % throughout. Over all land, 2015–2019, the 5th percentile was −4.75 and the median −0.88 (SPEI-12).
 - **A second fault, in the source.** The monthly means of the accumulated ERA5-Land fields (radiation, evaporation) from September 2022 to February 2024 are about 0.56 of their value, a known issue that ECMWF does not correct in place. `pev` of those months was halved, which pushed the index wet until January 2025 (12-month window). Version 3 of the ERA5-Land store reads these months from the means by hour of day at 00:00, as ECMWF advises.
+
+**Version 2, for comparison.** Over 1985–1995 the index has a mean of 0.01 and a standard deviation of 0.94, with 16.1 % of the values below −1 (15.9 % expected). In 2019 and 2024, over all land, the 5th percentile is −2.58, the median −0.60, and 1.0 % of the cells are at the lower limit.
 
 The calculation itself was not at fault: within 1981–2000 the index was centred where `pev` was stable (Congo Basin median −0.29 in 1990, no cell at a limit).
 
