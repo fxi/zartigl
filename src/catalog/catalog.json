@@ -8229,6 +8229,900 @@
         },
         "querySourceId": "db279822-32a4-46f5-97d8-5f1842cc0426"
       }
+    },
+    {
+      "id": "5264897b-6cc8-4734-8331-d027557276d7",
+      "aliases": [
+        "land-air-temperature-monthly",
+        "era5-land-tas"
+      ],
+      "title": {
+        "en": "Monthly Air Temperature over Land (ERA5-Land)"
+      },
+      "description": {
+        "en": "Mean 2 m air temperature of each month in °C, from the ERA5-Land reanalysis (Copernicus Climate Change Service, ECMWF), 0.1° (about 9 km), land only, from 1980."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/5264897b-6cc8-4734-8331-d027557276d7/v1/index.html",
+      "category": "land",
+      "tags": [
+        "temperature",
+        "climate",
+        "reanalysis"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "84adf865-9e1e-4bc3-b19c-55249f1caf76",
+          "type": "zarr",
+          "title": {
+            "en": "ERA5-Land monthly Zarr"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "tas"
+          }
+        },
+        {
+          "id": "712878a1-3333-4d11-b4d2-f8b91dfe1404",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/5264897b-6cc8-4734-8331-d027557276d7/712878a1-3333-4d11-b4d2-f8b91dfe1404/index.json",
+          "bounds": [
+            -180,
+            -90,
+            179.9,
+            90
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "84adf865-9e1e-4bc3-b19c-55249f1caf76",
+        "palette": "thermal",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            -50,
+            35
+          ]
+        },
+        "querySourceId": "84adf865-9e1e-4bc3-b19c-55249f1caf76"
+      }
+    },
+    {
+      "id": "8ad81155-809c-4f54-b675-9fef9a69ba05",
+      "aliases": [
+        "land-air-temperature-anomaly-monthly",
+        "era5-land-tas-anomaly"
+      ],
+      "title": {
+        "en": "Monthly Air Temperature Anomaly over Land (ERA5-Land)"
+      },
+      "description": {
+        "en": "Departure of each month's mean 2 m air temperature from the 1981–2000 mean of the same calendar month, in °C, from the ERA5-Land reanalysis (Copernicus Climate Change Service, ECMWF), 0.1° (about 9 km), land only. Red is warmer than usual, blue colder. Departures computed by UNEP/GRID-Geneva."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/8ad81155-809c-4f54-b675-9fef9a69ba05/v1/index.html",
+      "category": "land",
+      "tags": [
+        "temperature",
+        "anomaly",
+        "climate",
+        "reanalysis",
+        "warming"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "c4cb1e05-66d4-42d3-a4a5-7c7e42c481f8",
+          "type": "zarr",
+          "title": {
+            "en": "ERA5-Land monthly Zarr"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "tas_anom"
+          }
+        },
+        {
+          "id": "c2fd1bc5-cec0-4639-b120-545e6d0107aa",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/8ad81155-809c-4f54-b675-9fef9a69ba05/c2fd1bc5-cec0-4639-b120-545e6d0107aa/index.json",
+          "bounds": [
+            -180,
+            -90,
+            179.9,
+            90
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "c4cb1e05-66d4-42d3-a4a5-7c7e42c481f8",
+        "palette": "balance",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            -6,
+            6
+          ]
+        },
+        "querySourceId": "c4cb1e05-66d4-42d3-a4a5-7c7e42c481f8"
+      }
+    },
+    {
+      "id": "e8e1ce37-0ee9-45b3-a5f2-c9c138cc7d22",
+      "aliases": [
+        "reference-evapotranspiration-monthly",
+        "era5-land-et0"
+      ],
+      "title": {
+        "en": "Monthly Reference Evapotranspiration (FAO-56, ERA5-Land)"
+      },
+      "description": {
+        "en": "Reference evapotranspiration of each month in millimetres: the water a well-watered grass surface would lose, by the FAO-56 Penman-Monteith equation, computed by UNEP/GRID-Geneva from ERA5-Land temperature, humidity, radiation and pressure and ERA5 wind (Copernicus Climate Change Service, ECMWF). 0.1° (about 9 km), land only, from 1980. The atmospheric water demand to compare with precipitation."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/e8e1ce37-0ee9-45b3-a5f2-c9c138cc7d22/v1/index.html",
+      "category": "land",
+      "tags": [
+        "evapotranspiration",
+        "water-balance",
+        "climate",
+        "reanalysis",
+        "drought"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "d1aded6e-4168-4847-ade1-7b382a7bbe03",
+          "type": "zarr",
+          "title": {
+            "en": "ERA5-Land monthly Zarr"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "et0"
+          }
+        },
+        {
+          "id": "1cba2e25-f80c-467a-85c4-bf4086621b27",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/e8e1ce37-0ee9-45b3-a5f2-c9c138cc7d22/1cba2e25-f80c-467a-85c4-bf4086621b27/index.json",
+          "bounds": [
+            -180,
+            -90,
+            179.9,
+            90
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "d1aded6e-4168-4847-ade1-7b382a7bbe03",
+        "palette": "matter",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            0,
+            280
+          ]
+        },
+        "querySourceId": "d1aded6e-4168-4847-ade1-7b382a7bbe03"
+      }
+    },
+    {
+      "id": "5293a89d-7b15-44d6-860b-3f24d4917667",
+      "aliases": [
+        "reference-evapotranspiration-anomaly-monthly",
+        "era5-land-et0-anomaly"
+      ],
+      "title": {
+        "en": "Monthly Reference Evapotranspiration Anomaly (FAO-56, ERA5-Land)"
+      },
+      "description": {
+        "en": "Departure of each month's FAO-56 reference evapotranspiration from the 1981–2000 mean of the same calendar month, in millimetres, computed by UNEP/GRID-Geneva from the ERA5-Land and ERA5 reanalyses (Copernicus Climate Change Service, ECMWF), 0.1° (about 9 km), land only. Red is a higher atmospheric water demand than usual, blue lower."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/5293a89d-7b15-44d6-860b-3f24d4917667/v1/index.html",
+      "category": "land",
+      "tags": [
+        "evapotranspiration",
+        "anomaly",
+        "water-balance",
+        "climate",
+        "drought"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "205babb4-7ff4-4c82-9619-c837dcc3a1bf",
+          "type": "zarr",
+          "title": {
+            "en": "ERA5-Land monthly Zarr"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "et0_anom"
+          }
+        },
+        {
+          "id": "07406e87-3224-4961-81ac-c1abefbf835b",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/5293a89d-7b15-44d6-860b-3f24d4917667/07406e87-3224-4961-81ac-c1abefbf835b/index.json",
+          "bounds": [
+            -180,
+            -90,
+            179.9,
+            90
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "205babb4-7ff4-4c82-9619-c837dcc3a1bf",
+        "palette": "balance",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            -35,
+            35
+          ]
+        },
+        "querySourceId": "205babb4-7ff4-4c82-9619-c837dcc3a1bf"
+      }
+    },
+    {
+      "id": "6ab02db7-f093-4f6a-b6d2-1decdbc149fc",
+      "aliases": [
+        "soil-moisture-monthly",
+        "era5-land-swvl1"
+      ],
+      "title": {
+        "en": "Monthly Topsoil Moisture (ERA5-Land)"
+      },
+      "description": {
+        "en": "Mean volumetric water content of the top 7 cm of soil in each month, in m³ of water per m³ of soil, from the ERA5-Land reanalysis (Copernicus Climate Change Service, ECMWF), 0.1° (about 9 km), land only, from 1980. A modelled topsoil moisture, not a water-table depth."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/6ab02db7-f093-4f6a-b6d2-1decdbc149fc/v1/index.html",
+      "category": "land",
+      "tags": [
+        "soil-moisture",
+        "water",
+        "climate",
+        "reanalysis"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "1108266a-455d-451c-9a6b-0013a9f4a2ec",
+          "type": "zarr",
+          "title": {
+            "en": "ERA5-Land monthly Zarr"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "swvl1"
+          }
+        },
+        {
+          "id": "8f1465bf-1684-4508-a78e-95cdea5158e4",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/6ab02db7-f093-4f6a-b6d2-1decdbc149fc/8f1465bf-1684-4508-a78e-95cdea5158e4/index.json",
+          "bounds": [
+            -180,
+            -90,
+            179.9,
+            90
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "1108266a-455d-451c-9a6b-0013a9f4a2ec",
+        "palette": "deep",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            0,
+            0.5
+          ]
+        },
+        "querySourceId": "1108266a-455d-451c-9a6b-0013a9f4a2ec"
+      }
+    },
+    {
+      "id": "8dbb2d1d-4c04-49a0-8fc4-d646340031a5",
+      "aliases": [
+        "soil-moisture-anomaly-monthly",
+        "era5-land-swvl1-anomaly"
+      ],
+      "title": {
+        "en": "Monthly Topsoil Moisture Anomaly (ERA5-Land)"
+      },
+      "description": {
+        "en": "Departure of each month's topsoil (0–7 cm) volumetric water content from the 1981–2000 mean of the same calendar month, in m³ m⁻³, from the ERA5-Land reanalysis (Copernicus Climate Change Service, ECMWF), 0.1° (about 9 km), land only. Red is drier than usual, blue wetter. Departures computed by UNEP/GRID-Geneva."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/8dbb2d1d-4c04-49a0-8fc4-d646340031a5/v1/index.html",
+      "category": "land",
+      "tags": [
+        "soil-moisture",
+        "anomaly",
+        "drought",
+        "climate",
+        "reanalysis"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "5cc31e4e-35d0-43d7-b4fb-fa693eb8dff8",
+          "type": "zarr",
+          "title": {
+            "en": "ERA5-Land monthly Zarr"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "swvl1_anom"
+          }
+        },
+        {
+          "id": "3955c4ab-c756-4ae7-b8bd-69615c63494c",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/8dbb2d1d-4c04-49a0-8fc4-d646340031a5/3955c4ab-c756-4ae7-b8bd-69615c63494c/index.json",
+          "bounds": [
+            -180,
+            -90,
+            179.9,
+            90
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "5cc31e4e-35d0-43d7-b4fb-fa693eb8dff8",
+        "palette": "rdylbu",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            -0.1,
+            0.1
+          ]
+        },
+        "querySourceId": "5cc31e4e-35d0-43d7-b4fb-fa693eb8dff8"
+      }
+    },
+    {
+      "id": "db6433eb-0baf-497e-8018-7050ddc5b68e",
+      "aliases": [
+        "solar-radiation-monthly",
+        "era5-land-ssrd"
+      ],
+      "title": {
+        "en": "Monthly Surface Solar Radiation (ERA5-Land)"
+      },
+      "description": {
+        "en": "Mean downward solar radiation at the surface in each month, in W m⁻², from the ERA5-Land reanalysis (Copernicus Climate Change Service, ECMWF), 0.1° (about 9 km), land only, from 1980."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/db6433eb-0baf-497e-8018-7050ddc5b68e/v1/index.html",
+      "category": "land",
+      "tags": [
+        "radiation",
+        "solar",
+        "climate",
+        "reanalysis",
+        "energy"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "2b07bbad-c8c4-451c-9390-95d7c3370031",
+          "type": "zarr",
+          "title": {
+            "en": "ERA5-Land monthly Zarr"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "ssrd"
+          }
+        },
+        {
+          "id": "43637a42-5b10-42c7-9f27-51b0b7aa6e3a",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/db6433eb-0baf-497e-8018-7050ddc5b68e/43637a42-5b10-42c7-9f27-51b0b7aa6e3a/index.json",
+          "bounds": [
+            -180,
+            -90,
+            179.9,
+            90
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "2b07bbad-c8c4-451c-9390-95d7c3370031",
+        "palette": "solar",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            0,
+            400
+          ]
+        },
+        "querySourceId": "2b07bbad-c8c4-451c-9390-95d7c3370031"
+      }
+    },
+    {
+      "id": "8bfaca09-27d4-4ed4-96c2-bbd2ee897bc4",
+      "aliases": [
+        "solar-radiation-anomaly-monthly",
+        "era5-land-ssrd-anomaly"
+      ],
+      "title": {
+        "en": "Monthly Surface Solar Radiation Anomaly (ERA5-Land)"
+      },
+      "description": {
+        "en": "Departure of each month's mean downward solar radiation at the surface from the 1981–2000 mean of the same calendar month, in W m⁻², from the ERA5-Land reanalysis (Copernicus Climate Change Service, ECMWF), 0.1° (about 9 km), land only. Red is sunnier than usual, blue cloudier. Departures computed by UNEP/GRID-Geneva."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/8bfaca09-27d4-4ed4-96c2-bbd2ee897bc4/v1/index.html",
+      "category": "land",
+      "tags": [
+        "radiation",
+        "solar",
+        "anomaly",
+        "climate",
+        "reanalysis"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "dd291347-70cb-4f62-b338-1c06468a6483",
+          "type": "zarr",
+          "title": {
+            "en": "ERA5-Land monthly Zarr"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "ssrd_anom"
+          }
+        },
+        {
+          "id": "c584f75e-f771-4e57-92f8-6e7e7c46cbcf",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/8bfaca09-27d4-4ed4-96c2-bbd2ee897bc4/c584f75e-f771-4e57-92f8-6e7e7c46cbcf/index.json",
+          "bounds": [
+            -180,
+            -90,
+            179.9,
+            90
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "dd291347-70cb-4f62-b338-1c06468a6483",
+        "palette": "balance",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            -35,
+            35
+          ]
+        },
+        "querySourceId": "dd291347-70cb-4f62-b338-1c06468a6483"
+      }
+    },
+    {
+      "id": "769cb264-9205-49e8-885b-b20e7854abcd",
+      "aliases": [
+        "potential-evaporation-monthly",
+        "era5-land-pev"
+      ],
+      "title": {
+        "en": "Monthly Potential Evaporation, Open Water (ERA5-Land)"
+      },
+      "description": {
+        "en": "Potential evaporation of each month in millimetres as defined in the ERA5-Land reanalysis (Copernicus Climate Change Service, ECMWF): the evaporation of an open water surface under the conditions of the lowest atmosphere, far above what vegetation can lose. Not a reference evapotranspiration: use the FAO-56 layer for a water balance. 0.1° (about 9 km), land only, from 1980."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/769cb264-9205-49e8-885b-b20e7854abcd/v1/index.html",
+      "category": "land",
+      "tags": [
+        "evaporation",
+        "climate",
+        "reanalysis"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "0f7edb7b-f433-4d10-b604-3d832dafb07a",
+          "type": "zarr",
+          "title": {
+            "en": "ERA5-Land monthly Zarr"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "pev"
+          }
+        },
+        {
+          "id": "a1986b30-1479-4627-8163-625d97b8b2f7",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/769cb264-9205-49e8-885b-b20e7854abcd/a1986b30-1479-4627-8163-625d97b8b2f7/index.json",
+          "bounds": [
+            -180,
+            -90,
+            179.9,
+            90
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "0f7edb7b-f433-4d10-b604-3d832dafb07a",
+        "palette": "matter",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            0,
+            800
+          ]
+        },
+        "querySourceId": "0f7edb7b-f433-4d10-b604-3d832dafb07a"
+      }
+    },
+    {
+      "id": "65118869-0876-40d2-80fe-b3992acd30cb",
+      "aliases": [
+        "potential-evaporation-anomaly-monthly",
+        "era5-land-pev-anomaly"
+      ],
+      "title": {
+        "en": "Monthly Potential Evaporation Anomaly, Open Water (ERA5-Land)"
+      },
+      "description": {
+        "en": "Departure of each month's ERA5-Land potential evaporation (open water) from the 1981–2000 mean of the same calendar month, in millimetres (Copernicus Climate Change Service, ECMWF), 0.1° (about 9 km), land only. Red is higher than usual, blue lower. Departures computed by UNEP/GRID-Geneva."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/65118869-0876-40d2-80fe-b3992acd30cb/v1/index.html",
+      "category": "land",
+      "tags": [
+        "evaporation",
+        "anomaly",
+        "climate",
+        "reanalysis"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "e9553934-2977-46f5-8577-5028b059d224",
+          "type": "zarr",
+          "title": {
+            "en": "ERA5-Land monthly Zarr"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/ecmwf/era5-land-monthly/v3/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "pev_anom"
+          }
+        },
+        {
+          "id": "080d9d8a-5ea8-41e6-906e-0341c605d6f2",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "copernicus-climate",
+            "identifiers": {
+              "product": "ERA5-Land monthly averaged data",
+              "dataset": "reanalysis-era5-land-monthly-means (0.1°, 1981–2000 anomalies, FAO-56 reference evapotranspiration)"
+            }
+          },
+          "temporal": {
+            "mode": "near-real-time",
+            "cadence": "P1M"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/65118869-0876-40d2-80fe-b3992acd30cb/080d9d8a-5ea8-41e6-906e-0341c605d6f2/index.json",
+          "bounds": [
+            -180,
+            -90,
+            179.9,
+            90
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "e9553934-2977-46f5-8577-5028b059d224",
+        "palette": "balance",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            -150,
+            150
+          ]
+        },
+        "querySourceId": "e9553934-2977-46f5-8577-5028b059d224"
+      }
     }
   ]
 }
