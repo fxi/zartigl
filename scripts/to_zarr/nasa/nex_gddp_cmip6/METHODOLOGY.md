@@ -25,6 +25,9 @@
 
 ## Limitations
 
+- These are projections under emission scenarios, not forecasts: a month of the series describes the climate the models simulate, not the weather of that month.
+- The time axis holds two periods, `2031-01` to `2060-12` and `2071-01` to `2100-12`; nothing is stored for `2061–2070`.
+- Land only, from `60° S` to `90° N`, as in NEX-GDDP-CMIP6.
 - Future climate projections are stored strictly separate from historical observational cubes and must not be used as historical training features.
 - The `1985–2014` CMIP6 historical baseline differs from the `1981–2000` CHIRPS/ERA5-Land observational baseline.
 

@@ -87,6 +87,46 @@
       "catalogEntryId": "f52db2ce-2c60-4e25-9492-a33a5603d8d9",
       "file": "scripts/to_zarr/derived/spei_chirps_era5/METHODOLOGY.md",
       "version": 3
+    },
+    {
+      "catalogEntryId": "654b9cfb-633b-4da1-aef0-f1902f7c504a",
+      "file": "scripts/to_zarr/nasa/nex_gddp_cmip6/METHODOLOGY.md",
+      "version": 1
+    },
+    {
+      "catalogEntryId": "a9dc1c53-839a-4f0c-9e86-75296358ab86",
+      "file": "scripts/to_zarr/nasa/nex_gddp_cmip6/METHODOLOGY.md",
+      "version": 1
+    },
+    {
+      "catalogEntryId": "c991b378-8db9-4dea-8f6b-7fca4b1a002e",
+      "file": "scripts/to_zarr/nasa/nex_gddp_cmip6/METHODOLOGY.md",
+      "version": 1
+    },
+    {
+      "catalogEntryId": "71513d00-c36e-4bcd-9bab-0567c5ff9b21",
+      "file": "scripts/to_zarr/nasa/nex_gddp_cmip6/METHODOLOGY.md",
+      "version": 1
+    },
+    {
+      "catalogEntryId": "2b0b152c-1b7b-49fb-9e78-fad9c9d50d51",
+      "file": "scripts/to_zarr/nasa/nex_gddp_cmip6/METHODOLOGY.md",
+      "version": 1
+    },
+    {
+      "catalogEntryId": "7091c70a-bda6-4386-8914-1be1c8552740",
+      "file": "scripts/to_zarr/nasa/nex_gddp_cmip6/METHODOLOGY.md",
+      "version": 1
+    },
+    {
+      "catalogEntryId": "ff5a0a03-16df-48fb-a218-053281499402",
+      "file": "scripts/to_zarr/nasa/nex_gddp_cmip6/METHODOLOGY.md",
+      "version": 1
+    },
+    {
+      "catalogEntryId": "c5d985aa-8814-4291-bc10-593619c10b0d",
+      "file": "scripts/to_zarr/nasa/nex_gddp_cmip6/METHODOLOGY.md",
+      "version": 1
     }
   ]
 }

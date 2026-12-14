@@ -85,6 +85,7 @@ export const PROVIDER_LABELS: Record<string, string> = {
   "copernicus-climate": "Copernicus Climate Change Service",
   "noaa-coral-reef-watch": "NOAA Coral Reef Watch",
   "noaa-psl": "NOAA PSL (NCEP GODAS)",
+  "nasa-nex": "NASA Earth Exchange (NEX-GDDP-CMIP6)",
   "jrc-tmf": "EC JRC Tropical Moist Forests",
   "usgs-landsat": "USGS Landsat",
   eawag: "Eawag (Alplakes)",

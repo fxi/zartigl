@@ -2015,6 +2015,174 @@
         "maxBitrate": "48M",
         "tune": "psnr"
       }
+    },
+    {
+      "sourceId": "670f9146-d4d8-4117-bf0e-540d4819b1ba",
+      "catalogEntryId": "654b9cfb-633b-4da1-aef0-f1902f7c504a",
+      "title": "Projected Temperature Change, SSP2-4.5 (CMIP6 median)",
+      "windows": [
+        {
+          "start": "2031-01-01T00:00:00Z",
+          "end": "2060-12-31T23:59:59Z"
+        },
+        {
+          "start": "2071-01-01T00:00:00Z",
+          "end": "2100-12-31T23:59:59Z"
+        }
+      ],
+      "chunk": "P1Y",
+      "output": {
+        "crf": 8,
+        "maxBitrate": "48M",
+        "tune": "psnr"
+      }
+    },
+    {
+      "sourceId": "e3aa06d2-e4ec-4f01-ae0f-6ef73f2a7680",
+      "catalogEntryId": "a9dc1c53-839a-4f0c-9e86-75296358ab86",
+      "title": "Projected Temperature Change, SSP2-4.5 (CMIP6 model spread)",
+      "windows": [
+        {
+          "start": "2031-01-01T00:00:00Z",
+          "end": "2060-12-31T23:59:59Z"
+        },
+        {
+          "start": "2071-01-01T00:00:00Z",
+          "end": "2100-12-31T23:59:59Z"
+        }
+      ],
+      "chunk": "P1Y",
+      "output": {
+        "crf": 8,
+        "maxBitrate": "48M",
+        "tune": "psnr"
+      }
+    },
+    {
+      "sourceId": "fdca51fe-10d1-4357-9211-145d3f4e0c07",
+      "catalogEntryId": "c991b378-8db9-4dea-8f6b-7fca4b1a002e",
+      "title": "Projected Precipitation Change, SSP2-4.5 (CMIP6 median)",
+      "windows": [
+        {
+          "start": "2031-01-01T00:00:00Z",
+          "end": "2060-12-31T23:59:59Z"
+        },
+        {
+          "start": "2071-01-01T00:00:00Z",
+          "end": "2100-12-31T23:59:59Z"
+        }
+      ],
+      "chunk": "P1Y",
+      "output": {
+        "crf": 8,
+        "maxBitrate": "48M",
+        "tune": "psnr"
+      }
+    },
+    {
+      "sourceId": "1d70d42c-222d-4eca-bf87-cfd115694fc1",
+      "catalogEntryId": "71513d00-c36e-4bcd-9bab-0567c5ff9b21",
+      "title": "Projected Precipitation Change, SSP2-4.5 (CMIP6 model spread)",
+      "windows": [
+        {
+          "start": "2031-01-01T00:00:00Z",
+          "end": "2060-12-31T23:59:59Z"
+        },
+        {
+          "start": "2071-01-01T00:00:00Z",
+          "end": "2100-12-31T23:59:59Z"
+        }
+      ],
+      "chunk": "P1Y",
+      "output": {
+        "crf": 8,
+        "maxBitrate": "48M",
+        "tune": "psnr"
+      }
+    },
+    {
+      "sourceId": "c50d1e2d-9aff-49f4-8743-06496c4f51b6",
+      "catalogEntryId": "2b0b152c-1b7b-49fb-9e78-fad9c9d50d51",
+      "title": "Projected Temperature Change, SSP5-8.5 (CMIP6 median)",
+      "windows": [
+        {
+          "start": "2031-01-01T00:00:00Z",
+          "end": "2060-12-31T23:59:59Z"
+        },
+        {
+          "start": "2071-01-01T00:00:00Z",
+          "end": "2100-12-31T23:59:59Z"
+        }
+      ],
+      "chunk": "P1Y",
+      "output": {
+        "crf": 8,
+        "maxBitrate": "48M",
+        "tune": "psnr"
+      }
+    },
+    {
+      "sourceId": "7ad38854-f282-4414-95d0-bc9e96fbf6cf",
+      "catalogEntryId": "7091c70a-bda6-4386-8914-1be1c8552740",
+      "title": "Projected Temperature Change, SSP5-8.5 (CMIP6 model spread)",
+      "windows": [
+        {
+          "start": "2031-01-01T00:00:00Z",
+          "end": "2060-12-31T23:59:59Z"
+        },
+        {
+          "start": "2071-01-01T00:00:00Z",
+          "end": "2100-12-31T23:59:59Z"
+        }
+      ],
+      "chunk": "P1Y",
+      "output": {
+        "crf": 8,
+        "maxBitrate": "48M",
+        "tune": "psnr"
+      }
+    },
+    {
+      "sourceId": "49ba1900-f638-4e62-bce5-1a4892da5a9c",
+      "catalogEntryId": "ff5a0a03-16df-48fb-a218-053281499402",
+      "title": "Projected Precipitation Change, SSP5-8.5 (CMIP6 median)",
+      "windows": [
+        {
+          "start": "2031-01-01T00:00:00Z",
+          "end": "2060-12-31T23:59:59Z"
+        },
+        {
+          "start": "2071-01-01T00:00:00Z",
+          "end": "2100-12-31T23:59:59Z"
+        }
+      ],
+      "chunk": "P1Y",
+      "output": {
+        "crf": 8,
+        "maxBitrate": "48M",
+        "tune": "psnr"
+      }
+    },
+    {
+      "sourceId": "9b5ddeb1-5a5c-46a0-abe8-078bc5eeabf0",
+      "catalogEntryId": "c5d985aa-8814-4291-bc10-593619c10b0d",
+      "title": "Projected Precipitation Change, SSP5-8.5 (CMIP6 model spread)",
+      "windows": [
+        {
+          "start": "2031-01-01T00:00:00Z",
+          "end": "2060-12-31T23:59:59Z"
+        },
+        {
+          "start": "2071-01-01T00:00:00Z",
+          "end": "2100-12-31T23:59:59Z"
+        }
+      ],
+      "chunk": "P1Y",
+      "output": {
+        "crf": 8,
+        "maxBitrate": "48M",
+        "tune": "psnr"
+      }
     }
   ]
 }

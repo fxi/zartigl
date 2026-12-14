@@ -8218,6 +8218,7 @@
       "defaults": {
         "sourceId": "db279822-32a4-46f5-97d8-5f1842cc0426",
         "palette": "rdylbu",
+        "reversePalette": true,
         "raster": {
           "opacity": 0.9,
           "logScale": false,
@@ -8755,6 +8756,7 @@
       "defaults": {
         "sourceId": "5cc31e4e-35d0-43d7-b4fb-fa693eb8dff8",
         "palette": "rdylbu",
+        "reversePalette": true,
         "raster": {
           "opacity": 0.9,
           "logScale": false,
@@ -9203,6 +9205,7 @@
       "defaults": {
         "sourceId": "a4cbc030-38ec-4c72-b7d9-08d9636f2b95",
         "palette": "rdylbu",
+        "reversePalette": true,
         "raster": {
           "opacity": 0.9,
           "logScale": false,
@@ -9294,6 +9297,7 @@
       "defaults": {
         "sourceId": "ba8f039b-5345-41db-acee-297065bf951d",
         "palette": "rdylbu",
+        "reversePalette": true,
         "raster": {
           "opacity": 0.9,
           "logScale": false,
@@ -9304,6 +9308,768 @@
           ]
         },
         "querySourceId": "ba8f039b-5345-41db-acee-297065bf951d"
+      }
+    },
+    {
+      "id": "654b9cfb-633b-4da1-aef0-f1902f7c504a",
+      "aliases": [
+        "projected-temperature-change-ssp245",
+        "cmip6-tas-anomaly-ssp245-median"
+      ],
+      "title": {
+        "en": "Projected Temperature Change, SSP2-4.5 (CMIP6 median)"
+      },
+      "description": {
+        "en": "How much warmer the air at 2 m is projected to be than in 1985–2014, in °C, under the middle-of-the-road scenario SSP2-4.5 (emissions near today's level until mid-century, then falling). The value is the median of the models: half of them project more, half less. Monthly, 0.25° (about 25 km), land from 60° S to 90° N, for two 30-year periods: 2031–2060 and 2071–2100 (nothing in between). From the NASA NEX-GDDP-CMIP6 downscaled projections, 33 climate models, summarised by UNEP/GRID-Geneva. A projection under a scenario, not a forecast: a single month says how the models' climate differs from the past, not what that month will be."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/654b9cfb-633b-4da1-aef0-f1902f7c504a/v1/index.html",
+      "category": "land",
+      "tags": [
+        "climate-projection",
+        "cmip6",
+        "ssp245",
+        "temperature",
+        "anomaly",
+        "scenario"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "4d489613-812e-41cf-81f5-52487562061a",
+          "type": "zarr",
+          "title": {
+            "en": "NEX-GDDP-CMIP6 ensemble anomalies Zarr"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "tas_anom_ssp245_median"
+          }
+        },
+        {
+          "id": "670f9146-d4d8-4117-bf0e-540d4819b1ba",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/654b9cfb-633b-4da1-aef0-f1902f7c504a/670f9146-d4d8-4117-bf0e-540d4819b1ba/index.json",
+          "bounds": [
+            -179.875,
+            -59.875,
+            179.875,
+            89.875
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "4d489613-812e-41cf-81f5-52487562061a",
+        "palette": "balance",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            -8,
+            8
+          ]
+        },
+        "querySourceId": "4d489613-812e-41cf-81f5-52487562061a"
+      }
+    },
+    {
+      "id": "a9dc1c53-839a-4f0c-9e86-75296358ab86",
+      "aliases": [
+        "projected-temperature-change-spread-ssp245",
+        "cmip6-tas-anomaly-ssp245-iqr"
+      ],
+      "title": {
+        "en": "Projected Temperature Change, SSP2-4.5 (CMIP6 model spread)"
+      },
+      "description": {
+        "en": "How much the models disagree on the projected warming against 1985–2014, in °C, under the middle-of-the-road scenario SSP2-4.5 (emissions near today's level until mid-century, then falling). The value is the interquartile range: the width of the band that holds the middle half of the models. Read it next to the median: a spread as large as the change means the models do not agree on its size. Monthly, 0.25° (about 25 km), land from 60° S to 90° N, for two 30-year periods: 2031–2060 and 2071–2100 (nothing in between). From the NASA NEX-GDDP-CMIP6 downscaled projections, 33 climate models, summarised by UNEP/GRID-Geneva. A projection under a scenario, not a forecast: a single month says how the models' climate differs from the past, not what that month will be."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/a9dc1c53-839a-4f0c-9e86-75296358ab86/v1/index.html",
+      "category": "land",
+      "tags": [
+        "climate-projection",
+        "cmip6",
+        "ssp245",
+        "temperature",
+        "uncertainty",
+        "scenario"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "1204e341-d0a3-48d6-a05c-35b14300c4ba",
+          "type": "zarr",
+          "title": {
+            "en": "NEX-GDDP-CMIP6 ensemble anomalies Zarr"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "tas_anom_ssp245_iqr"
+          }
+        },
+        {
+          "id": "e3aa06d2-e4ec-4f01-ae0f-6ef73f2a7680",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/a9dc1c53-839a-4f0c-9e86-75296358ab86/e3aa06d2-e4ec-4f01-ae0f-6ef73f2a7680/index.json",
+          "bounds": [
+            -179.875,
+            -59.875,
+            179.875,
+            89.875
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "1204e341-d0a3-48d6-a05c-35b14300c4ba",
+        "palette": "amp",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            0,
+            6
+          ]
+        },
+        "querySourceId": "1204e341-d0a3-48d6-a05c-35b14300c4ba"
+      }
+    },
+    {
+      "id": "c991b378-8db9-4dea-8f6b-7fca4b1a002e",
+      "aliases": [
+        "projected-precipitation-change-ssp245",
+        "cmip6-pr-anomaly-ssp245-median"
+      ],
+      "title": {
+        "en": "Projected Precipitation Change, SSP2-4.5 (CMIP6 median)"
+      },
+      "description": {
+        "en": "How much more or less rain and snow is projected to fall in the month than in 1985–2014, in mm, under the middle-of-the-road scenario SSP2-4.5 (emissions near today's level until mid-century, then falling). The value is the median of the models: half of them project more, half less. Blue is wetter, red drier. Monthly, 0.25° (about 25 km), land from 60° S to 90° N, for two 30-year periods: 2031–2060 and 2071–2100 (nothing in between). From the NASA NEX-GDDP-CMIP6 downscaled projections, 33 climate models, summarised by UNEP/GRID-Geneva. A projection under a scenario, not a forecast: a single month says how the models' climate differs from the past, not what that month will be."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/c991b378-8db9-4dea-8f6b-7fca4b1a002e/v1/index.html",
+      "category": "land",
+      "tags": [
+        "climate-projection",
+        "cmip6",
+        "ssp245",
+        "precipitation",
+        "anomaly",
+        "scenario"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "f7d1d9d4-b3c8-4546-a8ed-2927b79da321",
+          "type": "zarr",
+          "title": {
+            "en": "NEX-GDDP-CMIP6 ensemble anomalies Zarr"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "pr_anom_ssp245_median"
+          }
+        },
+        {
+          "id": "fdca51fe-10d1-4357-9211-145d3f4e0c07",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/c991b378-8db9-4dea-8f6b-7fca4b1a002e/fdca51fe-10d1-4357-9211-145d3f4e0c07/index.json",
+          "bounds": [
+            -179.875,
+            -59.875,
+            179.875,
+            89.875
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "f7d1d9d4-b3c8-4546-a8ed-2927b79da321",
+        "palette": "rdylbu",
+        "reversePalette": true,
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            -50,
+            50
+          ]
+        },
+        "querySourceId": "f7d1d9d4-b3c8-4546-a8ed-2927b79da321"
+      }
+    },
+    {
+      "id": "71513d00-c36e-4bcd-9bab-0567c5ff9b21",
+      "aliases": [
+        "projected-precipitation-change-spread-ssp245",
+        "cmip6-pr-anomaly-ssp245-iqr"
+      ],
+      "title": {
+        "en": "Projected Precipitation Change, SSP2-4.5 (CMIP6 model spread)"
+      },
+      "description": {
+        "en": "How much the models disagree on the projected change of monthly precipitation against 1985–2014, in mm, under the middle-of-the-road scenario SSP2-4.5 (emissions near today's level until mid-century, then falling). The value is the interquartile range: the width of the band that holds the middle half of the models. Read it next to the median: a spread several times larger than the change means the models do not agree on its size, and often not on its sign. Monthly, 0.25° (about 25 km), land from 60° S to 90° N, for two 30-year periods: 2031–2060 and 2071–2100 (nothing in between). From the NASA NEX-GDDP-CMIP6 downscaled projections, 33 climate models, summarised by UNEP/GRID-Geneva. A projection under a scenario, not a forecast: a single month says how the models' climate differs from the past, not what that month will be."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/71513d00-c36e-4bcd-9bab-0567c5ff9b21/v1/index.html",
+      "category": "land",
+      "tags": [
+        "climate-projection",
+        "cmip6",
+        "ssp245",
+        "precipitation",
+        "uncertainty",
+        "scenario"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "705f6360-1b6d-45d6-b742-106faef7bd64",
+          "type": "zarr",
+          "title": {
+            "en": "NEX-GDDP-CMIP6 ensemble anomalies Zarr"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "pr_anom_ssp245_iqr"
+          }
+        },
+        {
+          "id": "1d70d42c-222d-4eca-bf87-cfd115694fc1",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/71513d00-c36e-4bcd-9bab-0567c5ff9b21/1d70d42c-222d-4eca-bf87-cfd115694fc1/index.json",
+          "bounds": [
+            -179.875,
+            -59.875,
+            179.875,
+            89.875
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "705f6360-1b6d-45d6-b742-106faef7bd64",
+        "palette": "dense",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            0,
+            140
+          ]
+        },
+        "querySourceId": "705f6360-1b6d-45d6-b742-106faef7bd64"
+      }
+    },
+    {
+      "id": "2b0b152c-1b7b-49fb-9e78-fad9c9d50d51",
+      "aliases": [
+        "projected-temperature-change-ssp585",
+        "cmip6-tas-anomaly-ssp585-median"
+      ],
+      "title": {
+        "en": "Projected Temperature Change, SSP5-8.5 (CMIP6 median)"
+      },
+      "description": {
+        "en": "How much warmer the air at 2 m is projected to be than in 1985–2014, in °C, under the high-emission scenario SSP5-8.5 (fossil-fuelled growth, the upper end of the range). The value is the median of the models: half of them project more, half less. Monthly, 0.25° (about 25 km), land from 60° S to 90° N, for two 30-year periods: 2031–2060 and 2071–2100 (nothing in between). From the NASA NEX-GDDP-CMIP6 downscaled projections, 33 climate models, summarised by UNEP/GRID-Geneva. A projection under a scenario, not a forecast: a single month says how the models' climate differs from the past, not what that month will be."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/2b0b152c-1b7b-49fb-9e78-fad9c9d50d51/v1/index.html",
+      "category": "land",
+      "tags": [
+        "climate-projection",
+        "cmip6",
+        "ssp585",
+        "temperature",
+        "anomaly",
+        "scenario"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "d6e93bef-824c-48e2-a0b4-cb1c6542dfd1",
+          "type": "zarr",
+          "title": {
+            "en": "NEX-GDDP-CMIP6 ensemble anomalies Zarr"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "tas_anom_ssp585_median"
+          }
+        },
+        {
+          "id": "c50d1e2d-9aff-49f4-8743-06496c4f51b6",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/2b0b152c-1b7b-49fb-9e78-fad9c9d50d51/c50d1e2d-9aff-49f4-8743-06496c4f51b6/index.json",
+          "bounds": [
+            -179.875,
+            -59.875,
+            179.875,
+            89.875
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "d6e93bef-824c-48e2-a0b4-cb1c6542dfd1",
+        "palette": "balance",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            -8,
+            8
+          ]
+        },
+        "querySourceId": "d6e93bef-824c-48e2-a0b4-cb1c6542dfd1"
+      }
+    },
+    {
+      "id": "7091c70a-bda6-4386-8914-1be1c8552740",
+      "aliases": [
+        "projected-temperature-change-spread-ssp585",
+        "cmip6-tas-anomaly-ssp585-iqr"
+      ],
+      "title": {
+        "en": "Projected Temperature Change, SSP5-8.5 (CMIP6 model spread)"
+      },
+      "description": {
+        "en": "How much the models disagree on the projected warming against 1985–2014, in °C, under the high-emission scenario SSP5-8.5 (fossil-fuelled growth, the upper end of the range). The value is the interquartile range: the width of the band that holds the middle half of the models. Read it next to the median: a spread as large as the change means the models do not agree on its size. Monthly, 0.25° (about 25 km), land from 60° S to 90° N, for two 30-year periods: 2031–2060 and 2071–2100 (nothing in between). From the NASA NEX-GDDP-CMIP6 downscaled projections, 33 climate models, summarised by UNEP/GRID-Geneva. A projection under a scenario, not a forecast: a single month says how the models' climate differs from the past, not what that month will be."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/7091c70a-bda6-4386-8914-1be1c8552740/v1/index.html",
+      "category": "land",
+      "tags": [
+        "climate-projection",
+        "cmip6",
+        "ssp585",
+        "temperature",
+        "uncertainty",
+        "scenario"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "a80611d7-0993-4ea9-98ae-ebdf60da799f",
+          "type": "zarr",
+          "title": {
+            "en": "NEX-GDDP-CMIP6 ensemble anomalies Zarr"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "tas_anom_ssp585_iqr"
+          }
+        },
+        {
+          "id": "7ad38854-f282-4414-95d0-bc9e96fbf6cf",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/7091c70a-bda6-4386-8914-1be1c8552740/7ad38854-f282-4414-95d0-bc9e96fbf6cf/index.json",
+          "bounds": [
+            -179.875,
+            -59.875,
+            179.875,
+            89.875
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "a80611d7-0993-4ea9-98ae-ebdf60da799f",
+        "palette": "amp",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            0,
+            6
+          ]
+        },
+        "querySourceId": "a80611d7-0993-4ea9-98ae-ebdf60da799f"
+      }
+    },
+    {
+      "id": "ff5a0a03-16df-48fb-a218-053281499402",
+      "aliases": [
+        "projected-precipitation-change-ssp585",
+        "cmip6-pr-anomaly-ssp585-median"
+      ],
+      "title": {
+        "en": "Projected Precipitation Change, SSP5-8.5 (CMIP6 median)"
+      },
+      "description": {
+        "en": "How much more or less rain and snow is projected to fall in the month than in 1985–2014, in mm, under the high-emission scenario SSP5-8.5 (fossil-fuelled growth, the upper end of the range). The value is the median of the models: half of them project more, half less. Blue is wetter, red drier. Monthly, 0.25° (about 25 km), land from 60° S to 90° N, for two 30-year periods: 2031–2060 and 2071–2100 (nothing in between). From the NASA NEX-GDDP-CMIP6 downscaled projections, 33 climate models, summarised by UNEP/GRID-Geneva. A projection under a scenario, not a forecast: a single month says how the models' climate differs from the past, not what that month will be."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/ff5a0a03-16df-48fb-a218-053281499402/v1/index.html",
+      "category": "land",
+      "tags": [
+        "climate-projection",
+        "cmip6",
+        "ssp585",
+        "precipitation",
+        "anomaly",
+        "scenario"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "899d23e8-0dba-4329-baa1-cc9cb6217bb9",
+          "type": "zarr",
+          "title": {
+            "en": "NEX-GDDP-CMIP6 ensemble anomalies Zarr"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "pr_anom_ssp585_median"
+          }
+        },
+        {
+          "id": "49ba1900-f638-4e62-bce5-1a4892da5a9c",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/ff5a0a03-16df-48fb-a218-053281499402/49ba1900-f638-4e62-bce5-1a4892da5a9c/index.json",
+          "bounds": [
+            -179.875,
+            -59.875,
+            179.875,
+            89.875
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "899d23e8-0dba-4329-baa1-cc9cb6217bb9",
+        "palette": "rdylbu",
+        "reversePalette": true,
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            -50,
+            50
+          ]
+        },
+        "querySourceId": "899d23e8-0dba-4329-baa1-cc9cb6217bb9"
+      }
+    },
+    {
+      "id": "c5d985aa-8814-4291-bc10-593619c10b0d",
+      "aliases": [
+        "projected-precipitation-change-spread-ssp585",
+        "cmip6-pr-anomaly-ssp585-iqr"
+      ],
+      "title": {
+        "en": "Projected Precipitation Change, SSP5-8.5 (CMIP6 model spread)"
+      },
+      "description": {
+        "en": "How much the models disagree on the projected change of monthly precipitation against 1985–2014, in mm, under the high-emission scenario SSP5-8.5 (fossil-fuelled growth, the upper end of the range). The value is the interquartile range: the width of the band that holds the middle half of the models. Read it next to the median: a spread several times larger than the change means the models do not agree on its size, and often not on its sign. Monthly, 0.25° (about 25 km), land from 60° S to 90° N, for two 30-year periods: 2031–2060 and 2071–2100 (nothing in between). From the NASA NEX-GDDP-CMIP6 downscaled projections, 33 climate models, summarised by UNEP/GRID-Geneva. A projection under a scenario, not a forecast: a single month says how the models' climate differs from the past, not what that month will be."
+      },
+      "documentation": "https://sos-ch-gva-2.exo.io/mapx-zartigl/docs/layers/c5d985aa-8814-4291-bc10-593619c10b0d/v1/index.html",
+      "category": "land",
+      "tags": [
+        "climate-projection",
+        "cmip6",
+        "ssp585",
+        "precipitation",
+        "uncertainty",
+        "scenario"
+      ],
+      "kind": "scalar",
+      "sources": [
+        {
+          "id": "ab1c4184-6924-4e2d-bd9e-535444a1c932",
+          "type": "zarr",
+          "title": {
+            "en": "NEX-GDDP-CMIP6 ensemble anomalies Zarr"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "endpoints": {
+            "field": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/timeChunked.zarr",
+            "pointSeries": "https://sos-ch-gva-2.exo.io/mapx-zartigl/zarr/nasa/nex-gddp-cmip6/v1/geoChunked.zarr"
+          },
+          "variables": {
+            "kind": "scalar",
+            "value": "pr_anom_ssp585_iqr"
+          }
+        },
+        {
+          "id": "9b5ddeb1-5a5c-46a0-abe8-078bc5eeabf0",
+          "type": "geovideo",
+          "title": {
+            "en": "Video archive"
+          },
+          "provenance": {
+            "provider": "nasa-nex",
+            "identifiers": {
+              "product": "NEX-GDDP-CMIP6",
+              "dataset": "monthly ensemble anomalies vs 1985–2014, SSP2-4.5 and SSP5-8.5 (0.25°)"
+            }
+          },
+          "temporal": {
+            "mode": "fixed",
+            "cadence": "P1M",
+            "start": "2031-01-01T00:00:00Z",
+            "end": "2100-12-01T00:00:00Z"
+          },
+          "indexUrl": "https://sos-ch-gva-2.exo.io/mapx-zartigl/geovideo/c5d985aa-8814-4291-bc10-593619c10b0d/9b5ddeb1-5a5c-46a0-abe8-078bc5eeabf0/index.json",
+          "bounds": [
+            -179.875,
+            -59.875,
+            179.875,
+            89.875
+          ]
+        }
+      ],
+      "defaults": {
+        "sourceId": "ab1c4184-6924-4e2d-bd9e-535444a1c932",
+        "palette": "dense",
+        "raster": {
+          "opacity": 0.9,
+          "logScale": false,
+          "vibrance": 0.15,
+          "colorDomain": [
+            0,
+            140
+          ]
+        },
+        "querySourceId": "ab1c4184-6924-4e2d-bd9e-535444a1c932"
       }
     }
   ]
