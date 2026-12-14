@@ -33,6 +33,8 @@ from archive import (
     period_end,
     period_start,
     plan_chunks,
+    planning_time,
+    revision_horizon,
     step_filter,
     summarize_plan,
     window_interval,
@@ -135,6 +137,25 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(len(chunks), 1)
         self.assertEqual(chunks[0]["period"], {"start": "2025-03-01T00:00:00Z", "end": "2025-04-01T00:00:00Z"})
         self.assertEqual(len(chunks[0]["samples"]), 31 * 24)
+
+    def test_fixed_record_is_planned_past_now_and_never_provisional(self):
+        months = np.concatenate([
+            np.arange(np.datetime64("2031-01", "M"), np.datetime64("2061-01", "M")),
+            np.arange(np.datetime64("2071-01", "M"), np.datetime64("2101-01", "M")),
+        ]).astype("datetime64[ns]")
+        now = ns("2026-12-14")
+        windows = [{"start": "2031-01-01T00:00:00Z", "end": "2060-12-31T23:59:59Z"},
+                   {"start": "2071-01-01T00:00:00Z", "end": "2100-12-31T23:59:59Z"}]
+        projection = layer(mode="fixed", cadence="P1M")
+        self.assertEqual(planning_time(layer(), months, now), now)
+        self.assertEqual(plan_chunks(months, windows, "P1Y", planning_time(layer(), months, now)), [])
+        self.assertIsNone(revision_horizon(ARCHIVE, projection))
+        chunks = plan_chunks(months, windows, "P1Y", planning_time(projection, months, now),
+                             horizon=revision_horizon(ARCHIVE, projection))
+        years = [chunk["period"]["start"][:4] for chunk in chunks]
+        self.assertEqual(len(chunks), 60)
+        self.assertEqual((years[0], years[29], years[30], years[-1]), ("2100", "2071", "2060", "2031"))
+        self.assertTrue(all(len(chunk["samples"]) == 12 and chunk["revision"] is None for chunk in chunks))
 
     def test_step_is_anchored_to_the_epoch(self):
         times = hourly("2026-09-01T01:00", "2026-09-01T12:00")

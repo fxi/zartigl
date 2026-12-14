@@ -166,12 +166,19 @@ def chunk_period(archive: dict[str, Any], layer: dict[str, Any]) -> str:
 
 
 def revision_horizon(archive: dict[str, Any], layer: dict[str, Any]) -> np.timedelta64 | None:
-    """Recent data may still be revised upstream; historical reprocessings are final."""
+    """Recent data may still be revised upstream; historical reprocessings and fixed records are final."""
     mode = (render.zarr_source(layer).get("temporal") or {}).get("mode")
-    value = archive.get("revisionHorizon", None if mode == "historical" else DEFAULT_REVISION_HORIZON)
+    value = archive.get("revisionHorizon", None if mode in ("historical", "fixed") else DEFAULT_REVISION_HORIZON)
     if value in (None, "P0D"):
         return None
     return render_vector.parse_step(value)
+
+
+def planning_time(layer: dict[str, Any], times: np.ndarray, now: np.datetime64) -> np.datetime64:
+    """The time up to which chunks are planned: now, since later steps are forecasts still to be
+    revised, except for a fixed record (climate projections), whose future dates are complete."""
+    mode = (render.zarr_source(layer).get("temporal") or {}).get("mode")
+    return max(now, times.max()) if mode == "fixed" and times.size else now
 
 
 def window_interval(window: dict[str, Any], now: np.datetime64) -> tuple[np.datetime64, np.datetime64]:
@@ -569,8 +576,8 @@ def resolve(archive: dict[str, Any], now: np.datetime64) -> tuple[dict[str, Any]
     dataset = open_source(layer)
     times = covered_times(np.asarray(dataset["time"].values).astype("datetime64[ns]"), layer)
     step = render_vector.parse_step(archive.get("step"))
-    chunks = plan_chunks(times, archive["windows"], chunk_period(archive, layer), now, step,
-                         revision_horizon(archive, layer))
+    chunks = plan_chunks(times, archive["windows"], chunk_period(archive, layer), planning_time(layer, times, now),
+                         step, revision_horizon(archive, layer))
     profile = encoding_profile(archive, layer)
     for chunk in chunks:
         chunk["key"] = chunk_key(profile, chunk)
@@ -922,7 +929,7 @@ def command_domain(args: argparse.Namespace) -> int:
     dataset = open_source(layer)
     now = utc_now()
     times = covered_times(np.asarray(dataset["time"].values).astype("datetime64[ns]"), layer)
-    chunks = plan_chunks(times, archive["windows"], chunk_period(archive, layer), now,
+    chunks = plan_chunks(times, archive["windows"], chunk_period(archive, layer), planning_time(layer, times, now),
                          render_vector.parse_step(archive.get("step")))
     samples = sorted({sample for chunk in chunks for sample in chunk["samples"]})
     picks = [samples[int(i)] for i in np.unique(np.linspace(0, len(samples) - 1, min(24, len(samples))).round())]

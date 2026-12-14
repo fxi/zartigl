@@ -221,7 +221,9 @@ Policies live in `archive.json`, keyed by an archive `sourceId`:
   `{ "start": … }` (up to now), or `{ "start": …, "end": … }`. A window
   selects every calendar chunk it touches, and a chunk holds all source
   timestamps of its period up to now, so "ten days in March 2025" publishes
-  March 2025. Forecast steps are excluded. Timestamps before the start a
+  March 2025. Forecast steps are excluded, except on a source whose
+  `temporal.mode` is `fixed`: its record is complete, so future dates (climate
+  projections) are archived and never re-encoded as provisional. Timestamps before the start a
   Copernicus producer declares (STAC `validStartDate`) are dropped first: a
   store axis can precede its data, such as the NRT wind product, empty before
   2024-06-13. An unreadable STAC fails the archive instead.
