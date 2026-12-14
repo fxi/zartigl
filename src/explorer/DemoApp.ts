@@ -360,12 +360,22 @@ function renderPointChart(
     margin.top + ((axis - axisMin) / axisSpan) * innerH;
 
   const sorted = [...data].sort((a, b) => axisValue(a) - axisValue(b));
-  const path = sorted
-    .filter((datum) => Number.isFinite(datum.value))
+  const drawn = sorted.filter((datum) => Number.isFinite(datum.value));
+  // A time series with a hole (two projection periods) is not joined across it.
+  const steps = drawn
+    .slice(1)
+    .map((datum, index) => axisValue(datum) - axisValue(drawn[index]))
+    .sort((a, b) => a - b);
+  const hole = 3 * (steps[Math.floor(steps.length / 2)] ?? Infinity);
+  const path = drawn
     .map((datum, index) => {
       const x = mode === "time" ? sx(axisValue(datum)) : depthX(datum.value);
       const y = mode === "time" ? sy(datum.value) : depthY(axisValue(datum));
-      return `${index === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`;
+      const lifted =
+        index === 0 ||
+        (mode === "time" &&
+          axisValue(datum) - axisValue(drawn[index - 1]) > hole);
+      return `${lifted ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`;
     })
     .join(" ");
 
@@ -431,6 +441,10 @@ function renderPointChart(
 
 export class DemoApp {
   private z: Zartigl | null = null;
+  /** Whether `z` finished `init()`: until then it refuses updates. */
+  private zReady = false;
+  /** The preference a layer could not honour, given back to the next layer. */
+  private preferenceBeforeFallback: CatalogSourcePreference | null = null;
   private readonly pane: Pane;
   private params: DemoParams;
   /** Style override over the layer's own: what shares and exports. */
@@ -514,11 +528,23 @@ export class DemoApp {
 
   // ── Layer switching ─────────────────────────────────────────────────
 
+  /** The renderer once it accepts updates: none while a layer loads or after it failed. */
+  private get live(): Zartigl | null {
+    return this.zReady ? this.z : null;
+  }
+
   async switchLayer(
     layer: CatalogEntry,
     hashState?: HashState | null,
+    fallback = false,
   ): Promise<void> {
     const seq = ++this.switchSeq;
+    this.zReady = false;
+    if (!fallback) {
+      this.sourcePreference =
+        this.preferenceBeforeFallback ?? this.sourcePreference;
+      this.preferenceBeforeFallback = null;
+    }
     this.pointQuerySeq++;
     this.frameColorDomain = null;
 
@@ -623,10 +649,44 @@ export class DemoApp {
       this.syncStepButtons();
     });
 
-    await activeZartigl.init();
+    try {
+      await activeZartigl.init();
+    } catch (error) {
+      if (seq !== this.switchSeq) {
+        return;
+      }
+      // A video archive or WMTS that cannot be read (not published yet):
+      // this layer opens on its Zarr, and the menu says so.
+      const wanted = layer.sources.find(
+        (source) =>
+          source.type === this.sourcePreference ||
+          source.id === this.sourcePreference,
+      );
+      if (
+        !fallback &&
+        wanted?.type !== "zarr" &&
+        layer.sources.some((source) => source.type === "zarr")
+      ) {
+        console.warn("[explorer] source unavailable, opening the Zarr:", error);
+        this.preferenceBeforeFallback = this.sourcePreference;
+        this.sourcePreference = "zarr";
+        await this.switchLayer(
+          layer,
+          hashState ? { ...hashState, s: "zarr" } : undefined,
+          true,
+        );
+        return;
+      }
+      // The layer stays closed; another source can still be chosen.
+      console.error("[explorer] layer failed to open:", error);
+      this.renderSourceSelect();
+      this.showError(error);
+      return;
+    }
     if (seq !== this.switchSeq) {
       return;
     }
+    this.zReady = true;
     const activeSource = activeZartigl.getSource();
     if (activeSource) {
       this.currentSourceId = activeSource.id;
@@ -682,12 +742,37 @@ export class DemoApp {
   private async switchSource(
     preference: CatalogSourcePreference,
   ): Promise<void> {
-    if (!this.z || preference === this.sourcePreference) {
+    if (preference === this.sourcePreference) {
       return;
     }
+    const z = this.live;
+    if (!z) {
+      // A layer that failed to open: try it again on the source chosen.
+      if (this.z) {
+        this.preferenceBeforeFallback = null;
+        this.sourcePreference = preference;
+        await this.switchLayer(this.currentLayer);
+      }
+      return;
+    }
+    try {
+      await z.update({ source: preference });
+    } catch (error) {
+      // A source that cannot be read is refused: the menu returns to the
+      // source shown, which zartigl kept.
+      if (this.z === z) {
+        console.warn("[explorer] source unavailable:", error);
+        this.renderSourceSelect();
+        this.showError(error);
+      }
+      return;
+    }
+    if (this.z !== z) {
+      return;
+    }
+    this.preferenceBeforeFallback = null;
     this.sourcePreference = preference;
-    await this.z.update({ source: preference });
-    const active = this.z.getSource();
+    const active = z.getSource();
     if (active) {
       this.currentSourceId = active.id;
       this.currentBackend = active.type;
@@ -772,7 +857,7 @@ export class DemoApp {
           label: depthMeta.label,
         })
         .on("change", (ev) => {
-          void this.z?.update({ depth: ev.value });
+          void this.live?.update({ depth: ev.value });
           this.syncPlaybackControls();
         }) as BindingApi;
       // Depths not published in GeoVideo yet: the surface, fixed.
@@ -811,7 +896,7 @@ export class DemoApp {
   private requestTime(ms: number): void {
     this.params.timeLabel = formatTime(ms);
     this.timeLabelBinding?.refresh();
-    void this.z?.update({ time: ms });
+    void this.live?.update({ time: ms });
     this.syncPlaybackControls();
   }
 
@@ -871,7 +956,7 @@ export class DemoApp {
       .addBinding(this.params, "geoVideoLoop", { label: "loop" })
       .on(
         "change",
-        (event) => void this.z?.update({ geoVideo: { loop: event.value } }),
+        (event) => void this.live?.update({ geoVideo: { loop: event.value } }),
       );
     const rate = this.timeFolder
       .addBinding(this.params, "geoVideoStepsPerSecond", {
@@ -884,7 +969,7 @@ export class DemoApp {
       .on(
         "change",
         (event) =>
-          void this.z?.update({ geoVideo: { stepsPerSecond: event.value } }),
+          void this.live?.update({ geoVideo: { stepsPerSecond: event.value } }),
       );
     // Written into shared links and snippets; it never starts playback here.
     const autoplay = this.timeFolder.addBinding(
@@ -1062,6 +1147,11 @@ export class DemoApp {
     this.buildDisplayFolder();
     this.buildVectorFolder();
     this.buildExportFolder();
+  }
+
+  private showError(error: unknown): void {
+    this.dataStatusEl.dataset.phase = "error";
+    this.dataStatusEl.textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
   }
 
   private updateDataStatus(status: ZartiglStatus): void {
@@ -1358,7 +1448,7 @@ export class DemoApp {
     const next = patchedStyle(this.styleOverride, patch, this.currentLayer);
     if (next) {
       this.styleOverride = next;
-      void this.z?.update({ style: next });
+      void this.live?.update({ style: next });
     }
   }
 
